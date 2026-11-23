@@ -470,6 +470,23 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
 }
 
 
+// The epoch log contains one line per generation in a format that can be
+// fed to graphlog.gp to produce a chart of the simulation progress.
+// Add a line for an extincted species to the epoch log.
+void appendEpochLogExtinction(unsigned generation, const std::string& species)
+{
+    std::ofstream foutput;
+
+    foutput.open(p.outputPath + p.logDir + "/epoch-log.txt", std::ios::app);
+
+    if (foutput.is_open()) {
+        foutput << "Extinct: " << species << " at generation " << generation << std::endl;
+    } else {
+        assert(false);
+    }
+}
+
+
 // Create textfile which contains maximum population range
 void createPopulationRange()
 {

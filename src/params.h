@@ -26,6 +26,9 @@ struct Params {
     mutable unsigned population; // >= 0
     mutable double miceRatio; // 0.0..1.0
     bool dynamicPopulation;
+    float miceOffspringPerFood;
+    float catOffspringPerKill;
+    bool restartOnExtinction;
     unsigned stepsPerGeneration; // > 0
     unsigned maxGenerations; // >= 0
     unsigned numThreads; // > 0

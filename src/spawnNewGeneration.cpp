@@ -224,6 +224,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     std::vector<uint16_t> highestScoredCats;
 
     extern void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount);
+    extern void appendEpochLogExtinction(unsigned generation, const std::string& species);
     extern void createPopulationRange();
     extern void createPopulationFinalRange(unsigned numberSurvivors, unsigned generation);
     extern std::pair<bool, float> passedSurvivalCriterion(const Indiv &indiv, unsigned challenge);
@@ -405,68 +406,59 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
 
     // Now we have a container of zero or more parents' genomes
 
-    if (!parentGenomesMice.empty() || !parentGenomesCats.empty()) {
+    unsigned numberOfMice = static_cast<uint16_t>(static_cast<float>(numberOfFoodEaten) * p.miceOffspringPerFood);
+    unsigned numberOfCats = static_cast<uint16_t>(static_cast<float>(murderCount) * p.catOffspringPerKill);
+    // if one of the two species is extinct (is not able to reproduce at least on offspring)
+    if (!parentGenomesMice.empty() && !parentGenomesCats.empty() && numberOfMice > 0 && numberOfCats > 0) {
+
         // Spawn a new generation
-
         if (p.dynamicPopulation == true) {
-            if (parentGenomesCats.empty()) {
-                unsigned numberOfMice = p.population;
-                p.population = p.population / 10 + numberOfMice;
-                p.miceRatio = static_cast<double>(numberOfMice) / p.population;
-            } else if (parentGenomesMice.empty()) {
-                unsigned numberOfMice = p.population * 10;
-                p.population = p.population + numberOfMice;
-                p.miceRatio = static_cast<double>(numberOfMice) / p.population;
-            } else {
-                unsigned numberOfCats = successfullCats + numberOfMiceEaten / 50;
-                unsigned numberOfMice = static_cast<uint16_t>(p.population * p.miceRatio) - numberOfMiceEaten + numberOfFoodEaten / 200;
-
-                // Adjust the size of the population.
-                p.population = numberOfCats + numberOfMice;
-                p.miceRatio = static_cast<double>(numberOfMice) / p.population;
-            }
-
-            if (p.population < 2) {
-                // make sure we have at least two individuals (a mouse and a cat)
-                p.population = 2;
-                p.miceRatio = 0.5;
-            }
-            while (p.population - p.population * p.miceRatio < 1) {
-                // adjust mice ratio to make sure at least one cat spawns
-                p.miceRatio = p.miceRatio - 0.01;
-            }
-            peeps.init(p.population);
+            p.population = numberOfMice + numberOfCats;
+            p.miceRatio = static_cast<double>(numberOfMice) / p.population;
         }
 
+        peeps.init(p.population);
         initializeNewGeneration(parentGenomesMice, parentGenomesCats, generation + 1);
     } else {
         // Special case: there are no surviving parents or only surviving parents from one species:
-        // start the simulation over from scratch with randomly-generated genomes
-        // std::cout << "No survivors in the generation" << std::endl;
 
-        if (std::getenv("SLURM_JOB_ID") != nullptr) {
-            if (p.deterministic) {
-                std::random_device rd;
-                std::mt19937 gen(rd());
-
-                std::uniform_int_distribution<uint32_t> distrib(0, 4294967295);
-                unsigned seed = distrib(gen);
-
-                while (p.RNGSeed == seed) {
-                    seed = distrib(gen);
-                }
-
-                const std::string command = "sbatch run_one.sh " + p.outputPath + "biosim4replicate.ini " + std::to_string(seed);
-                std::system(command.c_str());
-            } else {
-                const std::string command = "sbatch run_one.sh " + p.outputPath + "biosim4replicate.ini";
-                std::system(command.c_str());
-            }
-        } else {
-            initializeGeneration0();
+        //std::cout << "No survivors in the generation" << std::endl;
+        if (numberOfMice == 0) {
+            std::cout << "Extinct: mice at generation " << generation << std::endl;
+            appendEpochLogExtinction(generation, "mice");
         }
-    }
+        if (numberOfCats == 0) {
+            std::cout << "Extinct: cats at generation " << generation << std::endl;
+            appendEpochLogExtinction(generation, "cats");
+        }
 
+        // start the simulation over from scratch with randomly-generated genomes, if restartOnExtinction is true
+        if (p.restartOnExtinction == true) {
+            if (std::getenv("SLURM_JOB_ID") != nullptr) {
+                if (p.deterministic) {
+                    std::random_device rd;
+                    std::mt19937 gen(rd());
+
+                    std::uniform_int_distribution<uint32_t> distrib(0, 4294967295);
+                    unsigned seed = distrib(gen);
+
+                    while (p.RNGSeed == seed) {
+                        seed = distrib(gen);
+                    }
+
+                    const std::string command = "sbatch run_one.sh " + p.outputPath + "biosim4replicate.ini " + std::to_string(seed);
+                    std::system(command.c_str());
+                } else {
+                    const std::string command = "sbatch run_one.sh " + p.outputPath + "biosim4replicate.ini";
+                    std::system(command.c_str());
+                }
+            } else {
+                initializeGeneration0();
+            }
+        }
+        // One of the two species is extinct (or not able to reproduce at least one offspring).
+        return -1;
+    }
     return parentGenomesMice.size() + parentGenomesCats.size();
 }
 
