@@ -33,7 +33,7 @@ void initializeGeneration0()
     signals.zeroFill();
 
     // Refill the already allocated food cells
-    foodLayer.fill();
+    foodLayer.fill(0);
 
     // Spawn the population. The peeps container has already been allocated,
     // just clear and reuse it
@@ -142,7 +142,7 @@ void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const
     grid.createFoodArea(p.foodAreaType);
     grid.createSafeArea(p.safeAreaType);
     signals.zeroFill();
-    foodLayer.fill();
+    foodLayer.fill(generation);
 
     // Limit the population if necessary and make sure at least one cat and mouse are spawn
     if (p.population >= grid.countLocations(EMPTY)) {
@@ -205,7 +205,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     std::vector<uint16_t> highestScoredMice;
     std::vector<uint16_t> highestScoredCats;
 
-    extern void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount);
+    extern void appendEpochLog(unsigned generation, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount, unsigned nextGenerationPopulationNumberMice, unsigned nextGenerationPopulationNumberCats, unsigned remainingFood);
     extern void appendEpochLogExtinction(unsigned generation, const std::string& species);
     extern void createPopulationRange();
     extern void createPopulationFinalRange(unsigned numberSurvivors, unsigned generation);
@@ -369,7 +369,9 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     std::cout << "Gen " << generation << ", " << numberOfMiceEaten << " number of mice eaten" << std::endl;
     std::cout << "Gen " << generation << ", " << successfullCats << " number of cats that ate mice" << std::endl;
     std::cout << "Gen " << generation << ", " << (!parentsCats.empty() ? parentsCats.at(parentsCats.size() / 2).second : 0) << " median of eaten mice" << std::endl;
-    appendEpochLog(generation, parentGenomesMice.size() + parentGenomesCats.size(), parentGenomesMice.size(), parentGenomesCats.size(), numberOfFoodEaten, murderCount);
+    unsigned numberOfMice = static_cast<uint16_t>(static_cast<float>(numberOfFoodEaten) * p.miceOffspringPerFood);
+    unsigned numberOfCats = static_cast<uint16_t>(static_cast<float>(murderCount) * p.catOffspringPerKill);
+    appendEpochLog(generation, parentGenomesMice.size(), parentGenomesCats.size(), numberOfFoodEaten, murderCount, numberOfMice, numberOfCats, foodLayer.getRemainingFoodTiles());
     if ((parentGenomesMice.size() + parentGenomesCats.size()) > 0 && (generation % p.genomeAnalysisStride == 0)) { // was counting cats twice and mice never
         displaySampleGenomes(p.displaySampleGenomes, generation, highestScoredMice, highestScoredCats);
         if (meanScoreMice >= p.meanScoreMice) {
@@ -390,8 +392,6 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
 
     // Now we have a container of zero or more parents' genomes
 
-    unsigned numberOfMice = static_cast<uint16_t>(static_cast<float>(numberOfFoodEaten) * p.miceOffspringPerFood);
-    unsigned numberOfCats = static_cast<uint16_t>(static_cast<float>(murderCount) * p.catOffspringPerKill);
     // if one of the two species is extinct (is not able to reproduce at least on offspring)
     if (!parentGenomesMice.empty() && !parentGenomesCats.empty() && numberOfMice > 0 && numberOfCats > 0) {
 

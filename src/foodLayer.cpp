@@ -17,11 +17,11 @@ namespace BS {
     }
 
     // Fills the food layer depending on the locations
-    void FoodLayer::fill() {
+    void FoodLayer::fill(unsigned generation) {
         for (int16_t x = 0; x < p.sizeX; ++x) {
             for (int16_t y = 0; y < p.sizeY; ++y) {
                 if (grid.at(x,y) == FOODAREA || grid.at(x,y) == SAFEFOODAREA) {
-                    if (p.foodRegrowth == 0) {
+                    if (p.foodRegrowth == 0 || generation == 0) {
                         foodLayer.set(x, y, p.foodPerTile);
                     } else {
                         foodLayer.set(x, y, std::min(static_cast<uint16_t>(p.foodPerTile), static_cast<uint16_t>(round(p.foodRegrowth * foodLayer.at(x, y)))));
@@ -63,6 +63,19 @@ namespace BS {
                 }
             }
         }
+    }
+
+    unsigned FoodLayer::getRemainingFoodTiles() {
+        unsigned remainingFoodTiles = 0;
+        for (int16_t x = 0; x < p.sizeX; ++x) {
+            for (int16_t y = 0; y < p.sizeY; ++y) {
+                // no need to add food which is 0, also helps avoiding mistakes
+                if (foodLayer.at(x, y) > 0) {
+                    remainingFoodTiles += foodLayer.at(x,y);
+                }
+            }
+        }
+        return remainingFoodTiles;
     }
 
 }

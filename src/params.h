@@ -75,6 +75,10 @@ struct Params {
     bool logEatenFood;
     bool logEatenFoodMice;
     bool logEatenFoodCats;
+    bool logNextGenerationPopulationNumber;
+    bool logNextGenerationPopulationNumberMice;
+    bool logNextGenerationPopulationNumberCats;
+    bool logRemainingFood;
     unsigned challengeMice;
     unsigned challengeCats;
     mutable std::vector<Coord> micePositions;
@@ -90,7 +94,7 @@ struct Params {
     bool displaySafeAreas;
     bool spawnMiceInSafeAreas;
     bool deterministic;
-    unsigned RNGSeed; // >= 0
+    mutable unsigned RNGSeed; // >= 0
 
     // These are used to save parameters of a simulation with multiple runs
     mutable unsigned meanSurvivors;

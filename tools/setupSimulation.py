@@ -72,8 +72,8 @@ deterministic = ["false"]
 RNGSeed = ["12345678"]
 foodPerTile = ["5"]
 foodRegrowth = ["0"]
-miceOffspringPerFood = ["1.0"]
-catOffspringPerKill = ["1.0"]
+miceOffspringPerFood = ["0.5"]
+catOffspringPerKill = ["0.17"]
 
 
 # modifies a single, specified line in the given config file

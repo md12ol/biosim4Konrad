@@ -369,7 +369,7 @@ float averageGenomeLength(const std::string& species)
 // The epoch log contains one line per generation in a format that can be
 // fed to graphlog.gp to produce a chart of the simulation progress.
 // ToDo: remove hardcoded filename.
-void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount)
+void appendEpochLog(unsigned generation, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount, unsigned nextGenerationPopulationNumberMice, unsigned nextGenerationPopulationNumberCats, unsigned remainingFood)
 {
     std::ofstream foutput;
 
@@ -421,6 +421,18 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
             if (p.logEatenFood ==  true) {
                 foutput << " EatenFoodCats";
             }
+            if (p.logNextGenerationPopulationNumber ==  true) {
+                foutput << " NextGenerationPopulationNumber";
+            }
+            if (p.logNextGenerationPopulationNumberMice ==  true) {
+                foutput << " NextGenerationPopulationNumberMice";
+            }
+            if (p.logNextGenerationPopulationNumberCats ==  true) {
+                foutput << " NextGenerationPopulationNumberCats";
+            }
+            if (p.logRemainingFood ==  true) {
+                foutput << " RemainingFood";
+            }
             foutput << std::endl;
         }
 
@@ -428,7 +440,7 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
             foutput << generation;
         }
         if (p.logSurvivors == true) {
-            foutput << " " << numberSurvivors;
+            foutput << " " << survivedMice + survivedCats;
         }
         if (p.logSurvivorsMice == true) {
             foutput << " " << survivedMice;
@@ -462,6 +474,18 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
         }
         if (p.logEatenFoodCats == true) {
             foutput << " " << murderCount;
+        }
+        if (p.logNextGenerationPopulationNumber == true) {
+            foutput << " " << nextGenerationPopulationNumberMice + nextGenerationPopulationNumberCats;
+        }
+        if (p.logNextGenerationPopulationNumberMice == true) {
+            foutput << " " << nextGenerationPopulationNumberMice;
+        }
+        if (p.logNextGenerationPopulationNumberCats == true) {
+            foutput << " " << nextGenerationPopulationNumberCats;
+        }
+        if (p.logRemainingFood == true) {
+            foutput << " " << remainingFood;
         }
         foutput << std::endl;
     } else {

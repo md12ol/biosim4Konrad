@@ -27,8 +27,9 @@ namespace BS {
 
         void init(uint16_t sizeX, uint16_t sizeY);
         void zeroFill() { for (Column &column : data) column.zeroFill(); }
-        void fill();
+        void fill(unsigned generation);
         void decrement(uint16_t x, uint16_t y);
+        unsigned getRemainingFoodTiles();
         uint16_t sizeX() const { return data.size(); }
         uint16_t sizeY() const { return data[0].size(); }
         uint16_t at(Coord loc) const { return data[loc.x][loc.y]; }

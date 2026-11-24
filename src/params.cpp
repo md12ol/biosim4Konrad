@@ -53,8 +53,8 @@ void ParamManager::setDefaults()
     privParams.genomeCatsTextFile = "none";
     privParams.population = 3000;
     privParams.miceRatio = 0.5;
-    privParams.miceOffspringPerFood = 2.0;
-    privParams.catOffspringPerKill = 5.0;
+    privParams.miceOffspringPerFood = 0.5;
+    privParams.catOffspringPerKill = 0.17;
     privParams.restartOnExtinction = false;
     privParams.stepsPerGeneration = 300;
     privParams.maxGenerations = 200000;
@@ -104,6 +104,10 @@ void ParamManager::setDefaults()
     privParams.logEatenFood = true;
     privParams.logEatenFoodMice = true;
     privParams.logEatenFoodCats = true;
+    privParams.logNextGenerationPopulationNumber = true;
+    privParams.logNextGenerationPopulationNumberMice = true;
+    privParams.logNextGenerationPopulationNumberCats = true;
+    privParams.logRemainingFood = true;
     privParams.updateGraphLogStride = privParams.videoStride;
     privParams.deterministic = false;
     privParams.RNGSeed = 12345678;
@@ -416,6 +420,18 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         }
         else if (name == "logeatenfoodcats" && isBool) {
             privParams.logEatenFoodCats = bVal; break;
+        }
+        else if (name == "lognextgenerationpopulationnumber" && isBool) {
+            privParams.logNextGenerationPopulationNumber = bVal; break;
+        }
+        else if (name == "lognextgenerationpopulationnumbermice" && isBool) {
+            privParams.logNextGenerationPopulationNumberMice = bVal; break;
+        }
+        else if (name == "lognextgenerationpopulationnumbercats" && isBool) {
+            privParams.logNextGenerationPopulationNumberCats = bVal; break;
+        }
+        else if (name == "logremainingfood" && isBool) {
+            privParams.logRemainingFood = bVal; break;
         }
         else if (name == "updategraphlogstride" && isUint && uVal > 0) {
             privParams.updateGraphLogStride = uVal; break;

@@ -242,6 +242,12 @@ void simulator(int argc, char **argv) {
                             }
                             else {
                                 generation = 0;  // start over
+                                //paramManager.updateFromConfigFile(0); // reset population, miceRatio...
+                                if (p.deterministic != true) {
+                                    randomUint.initialize(); // reinitialize the RNG to avoid extinction on restart
+                                } else {
+                                    p.RNGSeed = randomUint(0, 4294967295);
+                                }
                             }
                         } else {
                             ++generation;
