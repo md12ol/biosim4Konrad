@@ -131,9 +131,9 @@ void initializeGeneration0()
 // peeps containers have been allocated. This will erase the grid and signal
 // layers, then create a new population in the peeps container with random
 // locations and genomes derived from the container of parent genomes.
-void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const std::vector<Genome> &parentGenomesCats, unsigned generation)
+void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const std::vector<Genome> &parentGenomesCats, unsigned generation, std::vector<Indiv> previousIndividuals)
 {
-    extern Genome generateChildGenome(const std::vector<Genome> &parentGenomes);
+    extern Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector<Indiv> individuals, const std::string& species);
 
     // The grid, signals, and peeps containers have already been allocated, just
     // clear them if needed and reuse the elements
@@ -165,34 +165,16 @@ void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const
     }
 
     // Spawn the population. This overwrites all the elements of peeps[]
-    if (!parentGenomesMice.empty() && parentGenomesCats.empty()) {
-        std::cout << "Only mice survived" << std::endl;
-        for (uint16_t index = 1; index <= p.population; ++index) {
-            if (index <= p.population * p.miceRatio) {
-                peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), generateChildGenome(parentGenomesMice), "mouse");
-            } else {
-                peeps[index].initialize(index, grid.findValidLocation(false), makeRandomGenome(), "cat");
-            }
-        }
-    } else if (parentGenomesMice.empty() && !parentGenomesCats.empty()) {
-        std::cout << "Only cats survived" << std::endl;
-        for (uint16_t index = 1; index <= p.population; ++index) {
-            if (index <= p.population * p.miceRatio) {
-                peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), makeRandomGenome(), "mouse");
-            } else {
-                peeps[index].initialize(index, grid.findValidLocation(false), generateChildGenome(parentGenomesCats), "cat");
-            }
-        }
-    } else {
-        std::cout << "Mice and cats survived" << std::endl;
-        for (uint16_t index = 1; index <= p.population; ++index) {
-            if (index <= p.population * p.miceRatio) {
-                peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), generateChildGenome(parentGenomesMice), "mouse");
-            } else {
-                peeps[index].initialize(index, grid.findValidLocation(false), generateChildGenome(parentGenomesCats), "cat");
-            }
+
+    std::cout << "Mice and cats survived" << std::endl;
+    for (uint16_t index = 1; index <= p.population; ++index) {
+        if (index <= p.population * p.miceRatio) {
+            peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), generateChildGenome(parentGenomesMice, previousIndividuals, "mouse"), "mouse");
+        } else {
+            peeps[index].initialize(index, grid.findValidLocation(false), generateChildGenome(parentGenomesCats, previousIndividuals, "cat"), "cat");
         }
     }
+
     // Heatmaps are no longer drawn here. They are rebuilt from the genome dumps
     // after the run by "./biosim4 <config.ini> --postprocess" (see postProcess.cpp).
 }
@@ -242,7 +224,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
 
     std::cout << "Starting population for generation: " << generation << " Population: " << p.population << std::endl;
 
-
+    std::vector<Indiv> indivs; // container for the individuals, from which the genomes are used in the next generation
     if (p.challengeMice != CHALLENGE_ALTRUISM && p.challengeCats != CHALLENGE_ALTRUISM) {
         // First, make a list of all the individuals who will become parents; save
         // their scores for later sorting. Indexes start at 1.
@@ -260,6 +242,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                 if (passed.first && !peeps[index].nnet.connections.empty()) {
                     numberOfFoodEaten = numberOfFoodEaten + peeps[index].foodEaten;
                     parentsMice.push_back( { index, passed.second } ); // passed.second = score
+                    indivs.push_back(peeps[index]);
                 }
                 meanScoreMice = meanScoreMice + passed.second;
             } else if (peeps[index].species == "cat") {
@@ -271,6 +254,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                     numberOfMiceEaten = numberOfMiceEaten + peeps[index].foodEaten;
                     successfullCats = successfullCats + 1;
                     parentsCats.push_back( { index, passed.second } ); // passed.second = score
+                    indivs.push_back(peeps[index]);
                 }
                 meanScoreCats = meanScoreCats + passed.second;
             }
@@ -418,7 +402,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
         }
 
         peeps.init(p.population);
-        initializeNewGeneration(parentGenomesMice, parentGenomesCats, generation + 1);
+        initializeNewGeneration(parentGenomesMice, parentGenomesCats, generation + 1, indivs);
     } else {
         // Special case: there are no surviving parents or only surviving parents from one species:
 

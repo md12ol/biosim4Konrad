@@ -261,7 +261,7 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         else if (name == "catoffspringperkill" && isFloat && dVal > 0.0) {
             privParams.catOffspringPerKill = dVal; break;
         }
-        else if (name == "restartOnExtinction" && isBool) {
+        else if (name == "restartonextinction" && isBool) {
             privParams.restartOnExtinction = bVal; break;
         }
         else if (name == "dynamicpopulation" && isBool) {
