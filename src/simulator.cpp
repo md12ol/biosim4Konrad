@@ -236,12 +236,13 @@ void simulator(int argc, char **argv) {
                         paramManager.updateFromConfigFile(generation + 1);
                         unsigned numberSurvivors = spawnNewGeneration(generation, murderCount);
                         if (numberSurvivors == 0 || numberSurvivors == -1) {
-                            if (std::getenv("SLURM_JOB_ID") != nullptr || p.restartOnExtinction == false) {
+                            if (std::getenv("SLURM_JOB_ID") != nullptr || p.restartOnExtinctionLimit == 0) {
                                 std::cout << "Simulator exit." << std::endl;
                                 runMode = RunMode::ABORT; // set the runMode to abort the simulation
                             }
                             else {
                                 generation = 0;  // start over
+                                p.restartOnExtinctionLimit = p.restartOnExtinctionLimit - 1; // reduce restart limit
                                 //paramManager.updateFromConfigFile(0); // reset population, miceRatio...
                                 if (p.deterministic != true) {
                                     randomUint.initialize(); // reinitialize the RNG to avoid extinction on restart

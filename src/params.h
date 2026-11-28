@@ -28,7 +28,7 @@ struct Params {
     bool dynamicPopulation;
     float miceOffspringPerFood;
     float catOffspringPerKill;
-    bool restartOnExtinction;
+    mutable unsigned restartOnExtinctionLimit;
     unsigned stepsPerGeneration; // > 0
     unsigned maxGenerations; // >= 0
     unsigned numThreads; // > 0

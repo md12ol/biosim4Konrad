@@ -416,8 +416,8 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
             appendEpochLogExtinction(generation, "cats");
         }
 
-        // start the simulation over from scratch with randomly-generated genomes, if restartOnExtinction is true
-        if (p.restartOnExtinction == true) {
+        // start the simulation over from scratch with randomly-generated genomes, if restartOnExtinctionLimit is larger than zero
+        if (p.restartOnExtinctionLimit > 0) {
             if (std::getenv("SLURM_JOB_ID") != nullptr) {
                 if (p.deterministic) {
                     std::random_device rd;
@@ -437,6 +437,8 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                     std::system(command.c_str());
                 }
             } else {
+                paramManager.updateFromConfigFile(0);
+                peeps.init(p.population);
                 initializeGeneration0();
             }
         }

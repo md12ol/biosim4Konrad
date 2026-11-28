@@ -55,7 +55,7 @@ void ParamManager::setDefaults()
     privParams.miceRatio = 0.5;
     privParams.miceOffspringPerFood = 0.5;
     privParams.catOffspringPerKill = 0.17;
-    privParams.restartOnExtinction = false;
+    privParams.restartOnExtinctionLimit = 0;
     privParams.stepsPerGeneration = 300;
     privParams.maxGenerations = 200000;
     privParams.barrierType = 0;
@@ -265,8 +265,8 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         else if (name == "catoffspringperkill" && isFloat && dVal > 0.0) {
             privParams.catOffspringPerKill = dVal; break;
         }
-        else if (name == "restartonextinction" && isBool) {
-            privParams.restartOnExtinction = bVal; break;
+        else if (name == "restartonextinctionlimit" && isUint && uVal > 0 && uVal < (uint32_t)-1) {
+            privParams.restartOnExtinctionLimit = uVal; break;
         }
         else if (name == "dynamicpopulation" && isBool) {
             privParams.dynamicPopulation = bVal; break;
