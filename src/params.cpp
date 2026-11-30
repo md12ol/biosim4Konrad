@@ -60,6 +60,7 @@ void ParamManager::setDefaults()
     privParams.maxGenerations = 200000;
     privParams.barrierType = 0;
     privParams.safeAreaType = 0;
+    privParams.safeAreaOffset = 0;
     privParams.displaySafeAreas = true;
     privParams.spawnMiceInSafeAreas = true;
     privParams.numThreads = 4;
@@ -173,6 +174,8 @@ void ParamManager::ingestParameter(std::string name, std::string val)
                    [](unsigned char c){ return std::tolower(c); });
     //std::cout << name << " " << val << '\n' << std::endl;
 
+    bool isInt = checkIfInt(val);
+    int iVal = isInt ? std::stoi(val) : 0;
     bool isUint = checkIfUint(val);
     unsigned uVal = isUint ? (unsigned)std::stol(val.c_str()) : 0;
     bool isFloat = checkIfFloat(val);
@@ -282,6 +285,9 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         }
         else if (name == "safeareatype" && isUint && uVal < (uint32_t)-1) {
             privParams.safeAreaType = uVal; break;
+        }
+        else if (name == "safeareaoffset" && isInt && iVal > -32767 && iVal < 32767) {
+            privParams.safeAreaOffset = iVal; break;
         }
         else if (name == "displaysafeareas" && isBool) {
             privParams.displaySafeAreas = bVal; break;
@@ -521,6 +527,18 @@ void ParamManager::checkParameters()
         std::cerr << "Error: Set genomeComparisonMethod = 0, if geneInsertionDeletionRate > 0" << std::endl;
         std::cout << "Simulator exit." << std::endl;
         exit(-1);
+    }
+    if (privParams.safeAreaType == 6 && privParams.safeAreaOffset != 0) {
+        if (privParams.sizeX / 2 + privParams.safeAreaOffset >= privParams.sizeX - 5) {
+            std::cerr << "Error: Current safeAreaOffset shifts safe areas out of arena bounds." << std::endl;
+            std::cout << "Simulator exit." << std::endl;
+            exit(-1);
+        }
+        if (privParams.sizeX / 2 - privParams.safeAreaOffset < 5) {
+            std::cerr << "Error: Current safeAreaOffset shifts safe areas out of arena bounds." << std::endl;
+            std::cout << "Simulator exit." << std::endl;
+            exit(-1);
+        }
     }
 }
 

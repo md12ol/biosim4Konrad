@@ -91,6 +91,7 @@ struct Params {
     bool displayFoodLocations;
     unsigned barrierType; // >= 0
     unsigned safeAreaType; // >= 0
+    int safeAreaOffset;
     bool displaySafeAreas;
     bool spawnMiceInSafeAreas;
     bool deterministic;
