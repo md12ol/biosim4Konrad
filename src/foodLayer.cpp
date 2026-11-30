@@ -21,7 +21,7 @@ namespace BS {
         for (int16_t x = 0; x < p.sizeX; ++x) {
             for (int16_t y = 0; y < p.sizeY; ++y) {
                 if (grid.at(x,y) == FOODAREA || grid.at(x,y) == SAFEFOODAREA) {
-                    if (p.foodRegrowth == 0 || generation == 0) {
+                    if (p.foodRegrowth == 0.0 || generation == 0) {
                         foodLayer.set(x, y, p.foodPerTile);
                     } else {
                         foodLayer.set(x, y, std::min(static_cast<uint16_t>(p.foodPerTile), static_cast<uint16_t>(round(p.foodRegrowth * foodLayer.at(x, y)))));

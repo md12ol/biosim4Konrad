@@ -8,6 +8,8 @@
 #include <string>
 #include <cstdlib>
 #include <filesystem>
+#include <filesystem>
+#include <filesystem>
 #include "simulator.h"
 
 namespace BS {
@@ -497,17 +499,18 @@ void appendEpochLog(unsigned generation, unsigned survivedMice, unsigned survive
 // The epoch log contains one line per generation in a format that can be
 // fed to graphlog.gp to produce a chart of the simulation progress.
 // Add a line for an extincted species to the epoch log.
-void appendEpochLogExtinction(unsigned generation, const std::string& species)
+void appendEpochLogExtinction(unsigned generation, const std::string& species, unsigned restartOnExtinctionCounter)
 {
-    std::ofstream foutput;
-
-    foutput.open(p.outputPath + p.logDir + "/epoch-log.txt", std::ios::app);
+    std::ofstream foutput(p.outputPath + p.logDir + "/extinctions.txt", std::ios::app);
 
     if (foutput.is_open()) {
-        foutput << "Extinct: " << species << " at generation " << generation << std::endl;
+        foutput << "Extinct: " << species << " at generation " << generation << " in attempt " << restartOnExtinctionCounter << std::endl;
     } else {
         assert(false);
     }
+
+    // Copy the current epoch-log.txt into a new numbered file to keep results from the previous generation
+    std::filesystem::copy_file(p.outputPath + p.logDir + "/epoch-log.txt", p.outputPath + p.logDir + "/epoch-log-" + std::to_string(restartOnExtinctionCounter) + ".txt", std::filesystem::copy_options::overwrite_existing);
 }
 
 

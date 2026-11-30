@@ -83,17 +83,17 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
             Indiv &indiv = peeps[index];
             for (Coord loc : foodAreaLocs) {
                 if (loc == indiv.loc) {
-                    indiv.foodEaten = indiv.foodEaten + 1;
-                    if (p.foodPerTile > 0) { // ToDo: Use the comparison which makes sense in that context (> or !=)
+                    if (foodLayer.at(loc) > 0) {
                         foodLayer.decrement(loc.x, loc.y);
+                        indiv.foodEaten = indiv.foodEaten + 1;
                     }
                 }
             }
             for (Coord loc : safeFoodAreaLocs) {
                 if (loc == indiv.loc) {
-                    indiv.foodEaten = indiv.foodEaten + 1;
-                    if (p.foodPerTile > 0) {
+                    if (foodLayer.at(loc) > 0) {
                         foodLayer.decrement(loc.x, loc.y);
+                        indiv.foodEaten = indiv.foodEaten + 1;
                     }
                 }
             }

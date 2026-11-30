@@ -356,7 +356,7 @@ void applyPointMutations(Genome &genome)
 // If the parameter p.sexualReproduction is true, two parents contribute
 // genes to the offspring. The new genome may undergo mutation.
 // Must be called in single-thread mode between generations
-Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector<Indiv> individuals, const std::string& species)
+Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGenomes)
 {
     // random parent (or parents if sexual reproduction) with random
     // mutations
@@ -376,6 +376,7 @@ Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector
 
     if (p.challengeMice == 20 && p.challengeCats == 19 && p.chooseParentsByFitness == true) {
 
+        /*
         std::vector<Indiv> indivsSpecies;
         // Save all individuals from a specific species to indivSpecies
         for (const Indiv& indiv : individuals) {
@@ -383,38 +384,38 @@ Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector
                 indivsSpecies.push_back(indiv);
             }
         }
+        */
 
-        // Calculate the score sum of parents from a specific species
+        // Calculate the score sum of parents from the genomes
         unsigned scoreSum = 0;
-        for (auto & indiv : indivsSpecies) {
-            assert(indiv.species == species);
-            scoreSum += indiv.foodEaten;
+        for (auto & pair : parentGenomes) {
+            scoreSum += std::lround(pair.second); // for this challenge score will always be unsigned
         }
 
         // Choose a random number between 0 and scoreSum
-        int random = static_cast<int>(randomUint(0, static_cast<uint16_t>(scoreSum)));
-        int random2 = static_cast<int>(randomUint(0, static_cast<uint16_t>(scoreSum)));
+        int random = static_cast<int>(randomUint(1, scoreSum));
+        int random2 = static_cast<int>(randomUint(1, scoreSum));
         assert(random <= scoreSum);
         assert(random2 <= scoreSum);
 
         // Choose the first parent
-        for (const Indiv& indiv : indivsSpecies) {
-            random = random - static_cast<int16_t>(indiv.foodEaten);
+        for (const auto & pair : parentGenomes) {
+            random = random - static_cast<int16_t>(pair.second);
             if (random <= 0) {
                 // Pick the individual with this index and break the loop
-                assert(!indiv.genome.empty());
-                g1 = indiv.genome;
+                assert(!pair.first.empty());
+                g1 = pair.first;
                 break;
             }
         }
 
         // Choose the second parent
-        for (const Indiv& indiv : indivsSpecies) {
-            random2 = random2 - static_cast<int16_t>(indiv.foodEaten);
+        for (const auto & pair : parentGenomes) {
+            random2 = random2 - static_cast<int16_t>(pair.second);
             if (random2 <= 0) {
                 // Pick the individual with this index and break the loop
-                assert(!indiv.genome.empty());
-                g2 = indiv.genome;
+                assert(!pair.first.empty());
+                g2 = pair.first;
                 break;
             }
         }
@@ -422,13 +423,13 @@ Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector
         if (p.chooseParentsByFitness && parentGenomes.size() > 1) {
             parent1Idx = randomUint(1, parentGenomes.size() - 1);
             parent2Idx = randomUint(0, parent1Idx - 1);
-            g1 = parentGenomes[parent1Idx];
-            g2 = parentGenomes[parent2Idx];
+            g1 = parentGenomes[parent1Idx].first;
+            g2 = parentGenomes[parent2Idx].first;
         } else {
             parent1Idx = randomUint(0, parentGenomes.size() - 1);
             parent2Idx = randomUint(0, parentGenomes.size() - 1);
-            g1 = parentGenomes[parent1Idx];
-            g2 = parentGenomes[parent2Idx];
+            g1 = parentGenomes[parent1Idx].first;
+            g2 = parentGenomes[parent2Idx].first;
         }
     }
 

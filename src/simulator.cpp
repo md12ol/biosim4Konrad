@@ -25,7 +25,7 @@ namespace BS {
 extern void initializeGeneration0();
 extern void initializeGeneration0Once(unsigned run);
 extern unsigned getSimulationRunInformation(unsigned run, unsigned murderCount);
-extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount);
+extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount, unsigned restartOnExtinctionCounter);
 extern void displaySampleGenomes(unsigned count, unsigned generation, std::vector<uint16_t> miceIndexes = {}, std::vector<uint16_t> catsIndexes = {});
 extern void executeActions(Indiv &indiv, std::array<float, Action::NUM_ACTIONS> &actionLevels);
 extern void endOfSimStep(unsigned simStep, unsigned run, unsigned generation);
@@ -163,6 +163,7 @@ void simulator(int argc, char **argv) {
         unitTestGeneratingGenomesFromTextFile();
         */
 
+        unsigned restartOnExtinctionCounter = 0;
         unsigned generation = 0;
         if (p.numRuns == 1) {
             initializeGeneration0(); // starting population
@@ -234,21 +235,15 @@ void simulator(int argc, char **argv) {
                     // Only spawn a new generation, if we have a single run
                     if (p.numRuns == 1) {
                         paramManager.updateFromConfigFile(generation + 1);
-                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount);
+                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount, restartOnExtinctionCounter);
                         if (numberSurvivors == 0 || numberSurvivors == -1) {
-                            if (std::getenv("SLURM_JOB_ID") != nullptr || p.restartOnExtinctionLimit == 0) {
+                            if (std::getenv("SLURM_JOB_ID") != nullptr || restartOnExtinctionCounter == p.restartOnExtinctionLimit) {
                                 std::cout << "Simulator exit." << std::endl;
                                 runMode = RunMode::ABORT; // set the runMode to abort the simulation
                             }
                             else {
                                 generation = 0;  // start over
-                                p.restartOnExtinctionLimit = p.restartOnExtinctionLimit - 1; // reduce restart limit
-                                //paramManager.updateFromConfigFile(0); // reset population, miceRatio...
-                                if (p.deterministic != true) {
-                                    randomUint.initialize(); // reinitialize the RNG to avoid extinction on restart
-                                } else {
-                                    p.RNGSeed = randomUint(0, 4294967295);
-                                }
+                                restartOnExtinctionCounter = restartOnExtinctionCounter + 1; // raise restart counter
                             }
                         } else {
                             ++generation;
