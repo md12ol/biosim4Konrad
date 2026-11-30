@@ -1,10 +1,5 @@
 #include "clearDirectories.h"
 
-#include <filesystem>
-#include <filesystem>
-#include <filesystem>
-#include <filesystem>
-#include <filesystem>
 
 #include "simulator.h"
 #include <iostream>
