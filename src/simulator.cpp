@@ -238,7 +238,6 @@ void simulator(int argc, char **argv) {
                         unsigned numberSurvivors = spawnNewGeneration(generation, murderCount, restartOnExtinctionCounter);
                         if (numberSurvivors == 0 || numberSurvivors == -1) {
                             if (std::getenv("SLURM_JOB_ID") != nullptr || restartOnExtinctionCounter == p.restartOnExtinctionLimit) {
-                                std::cout << "Simulator exit." << std::endl;
                                 runMode = RunMode::ABORT; // set the runMode to abort the simulation
                             }
                             else {

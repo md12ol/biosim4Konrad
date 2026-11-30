@@ -376,16 +376,6 @@ Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGe
 
     if (p.challengeMice == 20 && p.challengeCats == 19 && p.chooseParentsByFitness == true) {
 
-        /*
-        std::vector<Indiv> indivsSpecies;
-        // Save all individuals from a specific species to indivSpecies
-        for (const Indiv& indiv : individuals) {
-            if (indiv.species == species) {
-                indivsSpecies.push_back(indiv);
-            }
-        }
-        */
-
         // Calculate the score sum of parents from the genomes
         unsigned scoreSum = 0;
         for (auto & pair : parentGenomes) {
@@ -400,7 +390,7 @@ Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGe
 
         // Choose the first parent
         for (const auto & pair : parentGenomes) {
-            random = random - static_cast<int16_t>(pair.second);
+            random = random - pair.second;
             if (random <= 0) {
                 // Pick the individual with this index and break the loop
                 assert(!pair.first.empty());
@@ -411,7 +401,7 @@ Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGe
 
         // Choose the second parent
         for (const auto & pair : parentGenomes) {
-            random2 = random2 - static_cast<int16_t>(pair.second);
+            random2 = random2 - pair.second;
             if (random2 <= 0) {
                 // Pick the individual with this index and break the loop
                 assert(!pair.first.empty());

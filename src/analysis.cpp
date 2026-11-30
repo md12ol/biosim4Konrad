@@ -8,8 +8,6 @@
 #include <string>
 #include <cstdlib>
 #include <filesystem>
-#include <filesystem>
-#include <filesystem>
 #include "simulator.h"
 
 namespace BS {
