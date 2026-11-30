@@ -44,7 +44,6 @@ namespace BS {
         for (const auto& entry : std::filesystem::directory_iterator(logDir)) {
             const std::string& fileName = entry.path().filename().string();
             if (fileName == "extinctions.txt" || fileName.find("epoch-log-") != std::string::npos) {
-                std::cout << "[" << fileName << "]\n";
                 std::filesystem::remove_all(entry.path());
             }
         }

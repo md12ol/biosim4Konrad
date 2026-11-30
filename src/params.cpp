@@ -33,7 +33,7 @@ void ParamManager::setDefaults()
 
     privParams.foodAreaType = 0;
     privParams.foodPerTile = 0;
-    privParams.foodRegrowth = 0.0;
+    privParams.foodRegrowth = 1.0;
     privParams.displayFoodLocations = true;
     privParams.genomeInitialLengthMin = 24;
     privParams.genomeInitialLengthMax = 24;
@@ -205,7 +205,7 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         else if (name == "foodpertile" && isUint && uVal < (uint16_t)-1) {
             privParams.foodPerTile = uVal; break;
         }
-        else if (name == "foodregrowth" && isFloat && dVal >= 0.0) {
+        else if (name == "foodregrowth" && isFloat && dVal >= 0.0 && dVal <= 1.0) {
             privParams.foodRegrowth = dVal; break;
         }
         else if (name == "displayfoodlocations" && isBool) {
