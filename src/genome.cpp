@@ -356,7 +356,7 @@ void applyPointMutations(Genome &genome)
 // If the parameter p.sexualReproduction is true, two parents contribute
 // genes to the offspring. The new genome may undergo mutation.
 // Must be called in single-thread mode between generations
-Genome generateChildGenome(const std::vector<Genome> &parentGenomes)
+Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGenomes)
 {
     // random parent (or parents if sexual reproduction) with random
     // mutations
@@ -365,22 +365,63 @@ Genome generateChildGenome(const std::vector<Genome> &parentGenomes)
     uint16_t parent1Idx;
     uint16_t parent2Idx;
 
+    Genome g1;
+    Genome g2;
     // Choose two parents randomly from the candidates. If the parameter
     // p.chooseParentsByFitness is false, then we choose at random from
     // all the candidate parents with equal preference. If the parameter is
     // true, then we give preference to candidate parents according to their
     // score. Their score was computed by the survival/selection algorithm
     // in survival-criteria.cpp.
-    if (p.chooseParentsByFitness && parentGenomes.size() > 1) {
-        parent1Idx = randomUint(1, parentGenomes.size() - 1);
-        parent2Idx = randomUint(0, parent1Idx - 1);
-    } else {
-        parent1Idx = randomUint(0, parentGenomes.size() - 1);
-        parent2Idx = randomUint(0, parentGenomes.size() - 1);
-    }
 
-    const Genome &g1 = parentGenomes[parent1Idx];
-    const Genome &g2 = parentGenomes[parent2Idx];
+    if (p.challengeMice == 20 && p.challengeCats == 19 && p.chooseParentsByFitness == true) {
+
+        // Calculate the score sum of parents from the genomes
+        unsigned scoreSum = 0;
+        for (auto & pair : parentGenomes) {
+            scoreSum += std::lround(pair.second); // for this challenge score will always be unsigned
+        }
+
+        // Choose a random number between 0 and scoreSum
+        int random = static_cast<int>(randomUint(1, scoreSum));
+        int random2 = static_cast<int>(randomUint(1, scoreSum));
+        assert(random <= scoreSum);
+        assert(random2 <= scoreSum);
+
+        // Choose the first parent
+        for (const auto & pair : parentGenomes) {
+            random = random - pair.second;
+            if (random <= 0) {
+                // Pick the individual with this index and break the loop
+                assert(!pair.first.empty());
+                g1 = pair.first;
+                break;
+            }
+        }
+
+        // Choose the second parent
+        for (const auto & pair : parentGenomes) {
+            random2 = random2 - pair.second;
+            if (random2 <= 0) {
+                // Pick the individual with this index and break the loop
+                assert(!pair.first.empty());
+                g2 = pair.first;
+                break;
+            }
+        }
+    } else {
+        if (p.chooseParentsByFitness && parentGenomes.size() > 1) {
+            parent1Idx = randomUint(1, parentGenomes.size() - 1);
+            parent2Idx = randomUint(0, parent1Idx - 1);
+            g1 = parentGenomes[parent1Idx].first;
+            g2 = parentGenomes[parent2Idx].first;
+        } else {
+            parent1Idx = randomUint(0, parentGenomes.size() - 1);
+            parent2Idx = randomUint(0, parentGenomes.size() - 1);
+            g1 = parentGenomes[parent1Idx].first;
+            g2 = parentGenomes[parent2Idx].first;
+        }
+    }
 
     if (g1.empty() || g2.empty()) {
         std::cout << "invalid genome" << std::endl;

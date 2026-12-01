@@ -25,7 +25,7 @@ namespace BS {
 extern void initializeGeneration0();
 extern void initializeGeneration0Once(unsigned run);
 extern unsigned getSimulationRunInformation(unsigned run, unsigned murderCount);
-extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount);
+extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount, unsigned restartOnExtinctionCounter);
 extern void displaySampleGenomes(unsigned count, unsigned generation, std::vector<uint16_t> miceIndexes = {}, std::vector<uint16_t> catsIndexes = {});
 extern void executeActions(Indiv &indiv, std::array<float, Action::NUM_ACTIONS> &actionLevels);
 extern void endOfSimStep(unsigned simStep, unsigned run, unsigned generation);
@@ -33,6 +33,7 @@ extern void endOfGeneration(unsigned run, unsigned generation);
 
 RunMode runMode = RunMode::STOP;
 Grid grid;        // The 2D world where the creatures live
+FoodLayer foodLayer; // A 2D array of food tiles that overlay the world grid
 Signals signals;  // A 2D array of pheromones that overlay the world grid
 Peeps peeps;      // The container of all the individuals in the population
 ImageWriter imageWriter; // This is for generating the movies
@@ -146,6 +147,7 @@ void simulator(int argc, char **argv) {
         initHeatmap();
         grid.init(p.sizeX, p.sizeY); // the land on which the peeps live
         signals.init(p.signalLayers, p.sizeX, p.sizeY);  // where the pheromones waft
+        foodLayer.init(p.sizeX, p.sizeY); // where the food is counted
         peeps.init(p.population); // the peeps themselves
 
         // If imageWriter is to be run in its own thread, start it here:
@@ -161,6 +163,7 @@ void simulator(int argc, char **argv) {
         unitTestGeneratingGenomesFromTextFile();
         */
 
+        unsigned restartOnExtinctionCounter = 0;
         unsigned generation = 0;
         if (p.numRuns == 1) {
             initializeGeneration0(); // starting population
@@ -232,14 +235,14 @@ void simulator(int argc, char **argv) {
                     // Only spawn a new generation, if we have a single run
                     if (p.numRuns == 1) {
                         paramManager.updateFromConfigFile(generation + 1);
-                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount);
-                        if (numberSurvivors == 0) {
-                            if (std::getenv("SLURM_JOB_ID") != nullptr) {
-                                std::cout << "Simulator exit." << std::endl;
+                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount, restartOnExtinctionCounter);
+                        if (numberSurvivors == 0 || numberSurvivors == -1) {
+                            if (std::getenv("SLURM_JOB_ID") != nullptr || restartOnExtinctionCounter == p.restartOnExtinctionLimit) {
                                 runMode = RunMode::ABORT; // set the runMode to abort the simulation
                             }
                             else {
                                 generation = 0;  // start over
+                                restartOnExtinctionCounter = restartOnExtinctionCounter + 1; // raise restart counter
                             }
                         } else {
                             ++generation;
