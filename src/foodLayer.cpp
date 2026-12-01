@@ -32,7 +32,7 @@ namespace BS {
                         foodLayer.set(x, y, foodLayer.at(x, y) + p.foodRegrowth * (p.foodPerTile - foodLayer.at(x, y)));
                     }
 
-                    if (foodLayer.at(x, y) <= 1.0 && p.foodPerTile > 0.0) {
+                    if (foodLayer.at(x, y) < 1.0 && p.foodPerTile > 0.0) {
 
                         assert(generation != 0);
                         // in case the food cell is a food area: remove coordinates from foodAreaLocations
@@ -56,7 +56,7 @@ namespace BS {
     void FoodLayer::decrement(uint16_t x, uint16_t y) {
         foodLayer.set(x, y, foodLayer.at(x, y) - 1);
 
-        if (foodLayer.at(x, y) <= 1.0) {
+        if (foodLayer.at(x, y) < 1.0) {
 
             auto &foodAreaLocations = grid.getFoodAreaLocations();
             auto &safeFoodAreaLocations = grid.getSafeFoodAreaLocations();
