@@ -1,5 +1,6 @@
 // endOfSimStep.cpp
 
+#include <cassert>
 #include <iostream>
 #include <cmath>
 #include "simulator.h"
@@ -82,7 +83,7 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
         for (uint16_t index = 1; index <= p.population; ++index) { // index 0 is reserved
             Indiv &indiv = peeps[index];
             for (Coord loc : foodAreaLocs) {
-                if (loc == indiv.loc) {
+                if (loc == indiv.loc && indiv.species == "mouse") {
                     indiv.foodEaten = indiv.foodEaten + 1;
                 }
             }
