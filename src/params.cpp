@@ -32,6 +32,8 @@ void ParamManager::setDefaults()
     privParams.staticCatPositions = false;
 
     privParams.foodAreaType = 0;
+    privParams.foodPerTile = 0;
+    privParams.foodRegrowth = 0;
     privParams.displayFoodLocations = true;
     privParams.genomeInitialLengthMin = 24;
     privParams.genomeInitialLengthMax = 24;
@@ -51,10 +53,14 @@ void ParamManager::setDefaults()
     privParams.genomeCatsTextFile = "none";
     privParams.population = 3000;
     privParams.miceRatio = 0.5;
+    privParams.miceOffspringPerFood = 0.5;
+    privParams.catOffspringPerKill = 0.17;
+    privParams.restartOnExtinctionLimit = 0;
     privParams.stepsPerGeneration = 300;
     privParams.maxGenerations = 200000;
     privParams.barrierType = 0;
     privParams.safeAreaType = 0;
+    privParams.safeAreaOffset = 0;
     privParams.displaySafeAreas = true;
     privParams.spawnMiceInSafeAreas = true;
     privParams.numThreads = 4;
@@ -99,6 +105,10 @@ void ParamManager::setDefaults()
     privParams.logEatenFood = true;
     privParams.logEatenFoodMice = true;
     privParams.logEatenFoodCats = true;
+    privParams.logNextGenerationPopulationNumber = true;
+    privParams.logNextGenerationPopulationNumberMice = true;
+    privParams.logNextGenerationPopulationNumberCats = true;
+    privParams.logRemainingFood = true;
     privParams.updateGraphLogStride = privParams.videoStride;
     privParams.deterministic = false;
     privParams.RNGSeed = 12345678;
@@ -164,6 +174,8 @@ void ParamManager::ingestParameter(std::string name, std::string val)
                    [](unsigned char c){ return std::tolower(c); });
     //std::cout << name << " " << val << '\n' << std::endl;
 
+    bool isInt = checkIfInt(val);
+    int iVal = isInt ? std::stoi(val) : 0;
     bool isUint = checkIfUint(val);
     unsigned uVal = isUint ? (unsigned)std::stol(val.c_str()) : 0;
     bool isFloat = checkIfFloat(val);
@@ -192,6 +204,12 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         }
         else if (name == "foodareatype" && isUint && uVal < (uint32_t)-1) {
             privParams.foodAreaType = uVal; break;
+        }
+        else if (name == "foodpertile" && isUint && uVal < (uint16_t)-1) {
+            privParams.foodPerTile = uVal; break;
+        }
+        else if (name == "foodregrowth" && isUint && uVal < (uint16_t)-1) {
+            privParams.foodRegrowth = uVal; break;
         }
         else if (name == "displayfoodlocations" && isBool) {
             privParams.displayFoodLocations = bVal; break;
@@ -244,6 +262,15 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         else if (name == "miceratio" && isFloat && dVal >= 0.0 && dVal <= 1.0) {
             privParams.miceRatio = dVal; break;
         }
+        else if (name == "miceoffspringperfood" && isFloat && dVal > 0.0) {
+            privParams.miceOffspringPerFood = dVal; break;
+        }
+        else if (name == "catoffspringperkill" && isFloat && dVal > 0.0) {
+            privParams.catOffspringPerKill = dVal; break;
+        }
+        else if (name == "restartonextinctionlimit" && isUint && uVal < (uint32_t)-1) {
+            privParams.restartOnExtinctionLimit = uVal; break;
+        }
         else if (name == "dynamicpopulation" && isBool) {
             privParams.dynamicPopulation = bVal; break;
         }
@@ -258,6 +285,9 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         }
         else if (name == "safeareatype" && isUint && uVal < (uint32_t)-1) {
             privParams.safeAreaType = uVal; break;
+        }
+        else if (name == "safeareaoffset" && isInt && iVal > -32767 && iVal < 32767) {
+            privParams.safeAreaOffset = iVal; break;
         }
         else if (name == "displaysafeareas" && isBool) {
             privParams.displaySafeAreas = bVal; break;
@@ -397,6 +427,18 @@ void ParamManager::ingestParameter(std::string name, std::string val)
         else if (name == "logeatenfoodcats" && isBool) {
             privParams.logEatenFoodCats = bVal; break;
         }
+        else if (name == "lognextgenerationpopulationnumber" && isBool) {
+            privParams.logNextGenerationPopulationNumber = bVal; break;
+        }
+        else if (name == "lognextgenerationpopulationnumbermice" && isBool) {
+            privParams.logNextGenerationPopulationNumberMice = bVal; break;
+        }
+        else if (name == "lognextgenerationpopulationnumbercats" && isBool) {
+            privParams.logNextGenerationPopulationNumberCats = bVal; break;
+        }
+        else if (name == "logremainingfood" && isBool) {
+            privParams.logRemainingFood = bVal; break;
+        }
         else if (name == "updategraphlogstride" && isUint && uVal > 0) {
             privParams.updateGraphLogStride = uVal; break;
         }
@@ -485,6 +527,18 @@ void ParamManager::checkParameters()
         std::cerr << "Error: Set genomeComparisonMethod = 0, if geneInsertionDeletionRate > 0" << std::endl;
         std::cout << "Simulator exit." << std::endl;
         exit(-1);
+    }
+    if (privParams.safeAreaType == 6 && privParams.safeAreaOffset != 0) {
+        if (privParams.sizeX / 2 + privParams.safeAreaOffset >= privParams.sizeX - 5) {
+            std::cerr << "Error: Current safeAreaOffset shifts safe areas out of arena bounds." << std::endl;
+            std::cout << "Simulator exit." << std::endl;
+            exit(-1);
+        }
+        if (privParams.sizeX / 2 - privParams.safeAreaOffset < 5) {
+            std::cerr << "Error: Current safeAreaOffset shifts safe areas out of arena bounds." << std::endl;
+            std::cout << "Simulator exit." << std::endl;
+            exit(-1);
+        }
     }
 }
 

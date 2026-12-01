@@ -356,7 +356,7 @@ void applyPointMutations(Genome &genome)
 // If the parameter p.sexualReproduction is true, two parents contribute
 // genes to the offspring. The new genome may undergo mutation.
 // Must be called in single-thread mode between generations
-Genome generateChildGenome(const std::vector<Genome> &parentGenomes)
+Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector<Indiv> individuals, const std::string& species)
 {
     // random parent (or parents if sexual reproduction) with random
     // mutations
@@ -365,22 +365,72 @@ Genome generateChildGenome(const std::vector<Genome> &parentGenomes)
     uint16_t parent1Idx;
     uint16_t parent2Idx;
 
+    Genome g1;
+    Genome g2;
     // Choose two parents randomly from the candidates. If the parameter
     // p.chooseParentsByFitness is false, then we choose at random from
     // all the candidate parents with equal preference. If the parameter is
     // true, then we give preference to candidate parents according to their
     // score. Their score was computed by the survival/selection algorithm
     // in survival-criteria.cpp.
-    if (p.chooseParentsByFitness && parentGenomes.size() > 1) {
-        parent1Idx = randomUint(1, parentGenomes.size() - 1);
-        parent2Idx = randomUint(0, parent1Idx - 1);
-    } else {
-        parent1Idx = randomUint(0, parentGenomes.size() - 1);
-        parent2Idx = randomUint(0, parentGenomes.size() - 1);
-    }
 
-    const Genome &g1 = parentGenomes[parent1Idx];
-    const Genome &g2 = parentGenomes[parent2Idx];
+    if (p.challengeMice == 20 && p.challengeCats == 19 && p.chooseParentsByFitness == true) {
+
+        std::vector<Indiv> indivsSpecies;
+        // Save all individuals from a specific species to indivSpecies
+        for (const Indiv& indiv : individuals) {
+            if (indiv.species == species) {
+                indivsSpecies.push_back(indiv);
+            }
+        }
+
+        // Calculate the score sum of parents from a specific species
+        unsigned scoreSum = 0;
+        for (auto & indiv : indivsSpecies) {
+            assert(indiv.species == species);
+            scoreSum += indiv.foodEaten;
+        }
+
+        // Choose a random number between 0 and scoreSum
+        int random = static_cast<int>(randomUint(0, static_cast<uint16_t>(scoreSum)));
+        int random2 = static_cast<int>(randomUint(0, static_cast<uint16_t>(scoreSum)));
+        assert(random <= scoreSum);
+        assert(random2 <= scoreSum);
+
+        // Choose the first parent
+        for (const Indiv& indiv : indivsSpecies) {
+            random = random - static_cast<int16_t>(indiv.foodEaten);
+            if (random <= 0) {
+                // Pick the individual with this index and break the loop
+                assert(!indiv.genome.empty());
+                g1 = indiv.genome;
+                break;
+            }
+        }
+
+        // Choose the second parent
+        for (const Indiv& indiv : indivsSpecies) {
+            random2 = random2 - static_cast<int16_t>(indiv.foodEaten);
+            if (random2 <= 0) {
+                // Pick the individual with this index and break the loop
+                assert(!indiv.genome.empty());
+                g2 = indiv.genome;
+                break;
+            }
+        }
+    } else {
+        if (p.chooseParentsByFitness && parentGenomes.size() > 1) {
+            parent1Idx = randomUint(1, parentGenomes.size() - 1);
+            parent2Idx = randomUint(0, parent1Idx - 1);
+            g1 = parentGenomes[parent1Idx];
+            g2 = parentGenomes[parent2Idx];
+        } else {
+            parent1Idx = randomUint(0, parentGenomes.size() - 1);
+            parent2Idx = randomUint(0, parentGenomes.size() - 1);
+            g1 = parentGenomes[parent1Idx];
+            g2 = parentGenomes[parent2Idx];
+        }
+    }
 
     if (g1.empty() || g2.empty()) {
         std::cout << "invalid genome" << std::endl;
