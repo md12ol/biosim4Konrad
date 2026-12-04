@@ -80,17 +80,29 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
     if (p.challengeMice == CHALLENGE_MICE) {
         auto const &foodAreaLocs = grid.getFoodAreaLocations();
         auto const &safeFoodAreaLocs = grid.getSafeFoodAreaLocations();
+        auto const &safeAreaLocs = grid.getSafeAreaLocations();
         for (uint16_t index = 1; index <= p.population; ++index) { // index 0 is reserved
             Indiv &indiv = peeps[index];
-            for (Coord loc : foodAreaLocs) {
-                if (loc == indiv.loc && indiv.species == "mouse") {
-                    indiv.foodEaten = indiv.foodEaten + 1;
-                }
-            }
-            for (Coord loc : safeFoodAreaLocs) {
-                if (loc == indiv.loc) {
-                    indiv.foodEaten = indiv.foodEaten + 1;
-                }
+            if (std::find(foodAreaLocs.begin(), foodAreaLocs.end(), indiv.loc) != foodAreaLocs.end()) {
+                indiv.foodEaten = indiv.foodEaten + 1;
+
+                // Add to behaviour log
+                behaviourLog.miceFood = behaviourLog.miceFood + 1;
+
+            } else if (std::find(safeFoodAreaLocs.begin(), safeFoodAreaLocs.end(), indiv.loc) != safeFoodAreaLocs.end()) {
+                indiv.foodEaten = indiv.foodEaten + 1;
+
+                // Add to behaviour log
+                behaviourLog.miceRefugeFood = behaviourLog.miceRefugeFood + 1;
+
+            } else if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), indiv.loc) != safeAreaLocs.end()) {
+
+                // Add to the behaviour log
+                behaviourLog.miceRefuge = behaviourLog.miceRefuge + 1;
+
+            } else {
+                // Add to the behaviour log
+                behaviourLog.miceExposed = behaviourLog.miceExposed + 1;
             }
         }
     }
