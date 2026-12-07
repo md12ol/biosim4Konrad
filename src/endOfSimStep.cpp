@@ -81,6 +81,7 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
         auto const &foodAreaLocs = grid.getFoodAreaLocations();
         auto const &safeFoodAreaLocs = grid.getSafeFoodAreaLocations();
         auto const &safeAreaLocs = grid.getSafeAreaLocations();
+        float meanMiceCatDistanceForSimStep = 0.0;
         for (uint16_t index = 1; index <= p.population; ++index) {
             // index 0 is reserved
             Indiv &indiv = peeps[index];
@@ -106,7 +107,26 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
                     // Add to the behaviour log
                     behaviourLog.miceExposed = behaviourLog.miceExposed + 1;
                 }
+
+                // For every tenth simStep: calculate the mean mice cat distance
+                if (simStep == 0 || simStep % 10 == 0) {
+
+                    float shortestMouseCatDistance = std::numeric_limits<float>::max();
+
+                    // Get the shortest distance between a mouse and the nearest cat
+                    for (uint16_t index = 1; index <= p.population; ++index) {
+                        if (grid.getDistance(peeps[index].loc, indiv.loc) < shortestMouseCatDistance && peeps[index].species == "cat") {
+                            shortestMouseCatDistance = grid.getDistance(peeps[index].loc, indiv.loc);
+                        }
+                    }
+
+                    // Distance to cat is the shortestDistanceForMouse, so add it to means
+                    meanMiceCatDistanceForSimStep = meanMiceCatDistanceForSimStep + (shortestMouseCatDistance - meanMiceCatDistanceForSimStep) / static_cast<float>(index);
+                }
             }
+        }
+        if (simStep == 0 || simStep % 10 == 0) {
+            behaviourLog.addToIncrementalMeanMouseCatDistance(simStep, meanMiceCatDistanceForSimStep);
         }
     }
 

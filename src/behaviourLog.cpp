@@ -13,6 +13,8 @@ namespace BS {
         miceFood = 0;
         miceRefugeFood = 0;
         miceExposed = 0;
+
+        incrementalMeanMouseCatDistance = 0.0;
     }
 
     float BehaviourLog::calculatePercentage(const uint16_t cellType) {
@@ -29,6 +31,10 @@ namespace BS {
             return static_cast<float>(miceExposed) / (miceRefuge + miceFood + miceRefugeFood + miceExposed);
         }
         return -1.0;
+    }
+
+    void BehaviourLog::addToIncrementalMeanMouseCatDistance(unsigned simStep, float value) {
+        incrementalMeanMouseCatDistance = incrementalMeanMouseCatDistance + (value - incrementalMeanMouseCatDistance) / (simStep / 10 + 1);
     }
 
 

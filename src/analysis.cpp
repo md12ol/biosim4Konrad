@@ -504,6 +504,7 @@ void appendBehaviourLog(unsigned generation) {
         foutput << " " << behaviourLog.calculatePercentage(FOODAREA);
         foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEFOODAREA)) : "NA");
         foutput << " " << behaviourLog.calculatePercentage(EMPTY);
+        foutput << " " << behaviourLog.incrementalMeanMouseCatDistance;
 
         foutput << std::endl;
 

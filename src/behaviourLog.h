@@ -13,8 +13,11 @@ namespace BS {
             uint32_t miceRefugeFood;
             uint32_t miceExposed;
 
+            float incrementalMeanMouseCatDistance;
+
             void initialize();
             float calculatePercentage(uint16_t cellType);
+            void addToIncrementalMeanMouseCatDistance(unsigned simStep, float value);
     };
 }
 
