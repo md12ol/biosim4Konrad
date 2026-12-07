@@ -123,6 +123,22 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
                     // Distance to cat is the shortestDistanceForMouse, so add it to means
                     meanMiceCatDistanceForSimStep = meanMiceCatDistanceForSimStep + (shortestMouseCatDistance - meanMiceCatDistanceForSimStep) / static_cast<float>(index);
                 }
+            } else {
+                bool safeAreaFound = false;
+
+                // Check, if the cat is within 3 cells of a safe area
+                auto f = [&](Coord loc) {
+                    if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), loc) != safeAreaLocs.end()) {
+                        safeAreaFound = true;
+                    }
+                };
+
+                visitNeighborhood(indiv.loc, 3.0, f);
+                if (safeAreaFound) {
+                    // Raise the counter for cats near safe areas
+                    behaviourLog.catsNearSafeAreas = behaviourLog.catsNearSafeAreas + 1;
+                }
+                behaviourLog.catsAllLocations = behaviourLog.catsAllLocations + 1;
             }
         }
         if (simStep == 0 || simStep % 10 == 0) {

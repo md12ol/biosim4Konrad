@@ -510,7 +510,7 @@ void appendBehaviourLog(unsigned generation, unsigned murderCount) {
         foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA)));
         foutput << " " << (behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA)));
         foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA)));
-
+        foutput << " " << (p.safeAreaType != 0 ? std::to_string(static_cast<float>(behaviourLog.catsNearSafeAreas) / static_cast<float>(behaviourLog.catsAllLocations)) : "NA");
 
         foutput << std::endl;
 

@@ -15,6 +15,8 @@ namespace BS {
         miceFood = 0;
         miceRefugeFood = 0;
         miceExposed = 0;
+        catsAllLocations = 0;
+        catsNearSafeAreas = 0;
 
         incrementalMeanMouseCatDistance = 0.0;
 

@@ -13,6 +13,8 @@ namespace BS {
             uint32_t miceFood;
             uint32_t miceRefugeFood;
             uint32_t miceExposed;
+            uint32_t catsAllLocations;
+            uint32_t catsNearSafeAreas;
 
             float incrementalMeanMouseCatDistance;
 
