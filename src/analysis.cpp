@@ -471,7 +471,7 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
 
 
 // The behaviour log contains one line per generation in a table format.
-void appendBehaviourLog(unsigned generation) {
+void appendBehaviourLog(unsigned generation, unsigned murderCount) {
 
     std::ofstream foutput;
 
@@ -505,6 +505,12 @@ void appendBehaviourLog(unsigned generation) {
         foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEFOODAREA)) : "NA");
         foutput << " " << behaviourLog.calculatePercentage(EMPTY);
         foutput << " " << behaviourLog.incrementalMeanMouseCatDistance;
+        foutput << " " << murderCount;
+        foutput << " " << (behaviourLog.calculateMeanEatenMouseCellDistance(SAFEAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMeanEatenMouseCellDistance(SAFEAREA)));
+        foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA)));
+        foutput << " " << (behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA)));
+        foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA)));
+
 
         foutput << std::endl;
 

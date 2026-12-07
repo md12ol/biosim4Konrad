@@ -2,6 +2,7 @@
 #define BEHAVIOURLOG_H_INCLUDED
 #include <cstdint>
 #include <string>
+#include <vector>
 
 
 namespace BS {
@@ -15,9 +16,15 @@ namespace BS {
 
             float incrementalMeanMouseCatDistance;
 
+            std::vector<float> eatenMouseSafeAreaDistances;
+            std::vector<float> eatenMouseFoodAreaDistances;
+
             void initialize();
             float calculatePercentage(uint16_t cellType);
             void addToIncrementalMeanMouseCatDistance(unsigned simStep, float value);
+            float calculateMeanEatenMouseCellDistance(uint16_t cellType);
+            float calculateMedianEatenMouseCellDistance(uint16_t cellType);
+
     };
 }
 

@@ -162,15 +162,55 @@ void Peeps::queueForKill(const Indiv &cat, const Indiv &mouse)
 
 
 // Called in single-thread mode at end of sim step, before drainDeathQueue(). Each mouse
-// credits one kill, to the lowest-index cat that attacked it.
+// credits one kill, to the lowest-index cat that attacked it. Also calculates the shortest
+// distance from a mouse to the nearest food area and safe area.
 void Peeps::drainKillQueue()
 {
+    auto const &foodAreaLocs = grid.getFoodAreaLocations();
+    auto const &safeFoodAreaLocs = grid.getSafeFoodAreaLocations();
+    auto const &safeAreaLocs = grid.getSafeAreaLocations();
+
     std::sort(killQueue.begin(), killQueue.end());
     for (auto const &[cat, mouse] : killQueue) {
         if (!individuals[mouse].eatenByCat) {
             individuals[cat].foodEaten = individuals[cat].foodEaten + 1;
         }
         individuals[mouse].eatenByCat = true;
+
+        // Calculate the nearest distances
+        float nearestMouseSafeAreaDistance = std::numeric_limits<float>::max();
+        float nearestMouseFoodAreaDistance = std::numeric_limits<float>::max();
+
+        // Loop for distances between eaten mice and safe areas
+        for (Coord loc : safeAreaLocs) {
+            if (grid.getDistance(loc, individuals[mouse].loc) < nearestMouseSafeAreaDistance) {
+                nearestMouseSafeAreaDistance = grid.getDistance(loc, individuals[mouse].loc);
+            }
+        }
+
+        // Loop for distances between eaten mice and food areas
+        for (Coord loc : foodAreaLocs) {
+            if (grid.getDistance(loc, individuals[mouse].loc) < nearestMouseFoodAreaDistance) {
+                nearestMouseFoodAreaDistance = grid.getDistance(loc, individuals[mouse].loc);
+            }
+        }
+
+        // Loop for distances between eaten mice and safe food areas
+        for (Coord loc : safeFoodAreaLocs) {
+            if (grid.getDistance(loc, individuals[mouse].loc) < nearestMouseSafeAreaDistance) {
+                nearestMouseSafeAreaDistance = grid.getDistance(loc, individuals[mouse].loc);
+            }
+            if (grid.getDistance(loc, individuals[mouse].loc) < nearestMouseFoodAreaDistance) {
+                nearestMouseFoodAreaDistance = grid.getDistance(loc, individuals[mouse].loc);
+            }
+        }
+
+        // Add the values to their vectors after the loops
+        behaviourLog.eatenMouseFoodAreaDistances.push_back(nearestMouseFoodAreaDistance);
+        if (p.safeAreaType != 0) {
+            behaviourLog.eatenMouseSafeAreaDistances.push_back(nearestMouseSafeAreaDistance);
+        }
+
     }
     killQueue.clear();
 }
