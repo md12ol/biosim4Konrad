@@ -128,7 +128,7 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
 
                 // Check, if the cat is within 3 cells of a safe area
                 auto f = [&](Coord loc) {
-                    if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), loc) != safeAreaLocs.end()) {
+                    if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), loc) != safeAreaLocs.end() || std::find(safeFoodAreaLocs.begin(), safeFoodAreaLocs.end(), loc) != safeFoodAreaLocs.end()) {
                         safeAreaFound = true;
                     }
                 };
