@@ -34,6 +34,8 @@ void initializeGeneration0()
 
     // Refill the already allocated food cells
     foodLayer.fill(0);
+    // Reinitialize the behaviour log
+    behaviourLog.initialize();
 
     // Spawn the population. The peeps container has already been allocated,
     // just clear and reuse it
@@ -131,9 +133,9 @@ void initializeGeneration0()
 // peeps containers have been allocated. This will erase the grid and signal
 // layers, then create a new population in the peeps container with random
 // locations and genomes derived from the container of parent genomes.
-void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const std::vector<Genome> &parentGenomesCats, unsigned generation, std::vector<Indiv> previousIndividuals)
+void initializeNewGeneration(const std::vector<std::pair<Genome, float>> &parentGenomesMice, const std::vector<std::pair<Genome, float>> &parentGenomesCats, unsigned generation)
 {
-    extern Genome generateChildGenome(const std::vector<Genome> &parentGenomes, std::vector<Indiv> individuals, const std::string& species);
+    extern Genome generateChildGenome(const std::vector<std::pair<Genome, float>> &parentGenomes);
 
     // The grid, signals, and peeps containers have already been allocated, just
     // clear them if needed and reuse the elements
@@ -143,6 +145,7 @@ void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const
     grid.createSafeArea(p.safeAreaType);
     signals.zeroFill();
     foodLayer.fill(generation);
+    behaviourLog.initialize();
 
     // Limit the population if necessary and make sure at least one cat and mouse are spawn
     if (p.population >= grid.countLocations(EMPTY)) {
@@ -169,9 +172,9 @@ void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const
     std::cout << "Mice and cats survived" << std::endl;
     for (uint16_t index = 1; index <= p.population; ++index) {
         if (index <= p.population * p.miceRatio) {
-            peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), generateChildGenome(parentGenomesMice, previousIndividuals, "mouse"), "mouse");
+            peeps[index].initialize(index, grid.findValidLocation(p.spawnMiceInSafeAreas), generateChildGenome(parentGenomesMice), "mouse");
         } else {
-            peeps[index].initialize(index, grid.findValidLocation(false), generateChildGenome(parentGenomesCats, previousIndividuals, "cat"), "cat");
+            peeps[index].initialize(index, grid.findValidLocation(false), generateChildGenome(parentGenomesCats), "cat");
         }
     }
 
@@ -190,7 +193,7 @@ void initializeNewGeneration(const std::vector<Genome> &parentGenomesMice, const
 // nets instead of rebuilding them.
 // Returns number of survivor-reproducers.
 // Must be called in single-thread mode between generations.
-unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
+unsigned spawnNewGeneration(unsigned generation, unsigned murderCount, unsigned restartOnExtinctionCounter)
 {
     unsigned sacrificedCount = 0; // for the altruism challenge
     unsigned numberOfMiceEaten = 0;
@@ -205,8 +208,10 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     std::vector<uint16_t> highestScoredMice;
     std::vector<uint16_t> highestScoredCats;
 
+
     extern void appendEpochLog(unsigned generation, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount, unsigned nextGenerationPopulationNumberMice, unsigned nextGenerationPopulationNumberCats, unsigned remainingFood);
-    extern void appendEpochLogExtinction(unsigned generation, const std::string& species);
+    extern void appendEpochLogExtinction(unsigned generation, const std::string& species, unsigned restartOnExtinctionCounter);
+    extern void appendBehaviourLog(unsigned generation, unsigned murderCount);
     extern void createPopulationRange();
     extern void createPopulationFinalRange(unsigned numberSurvivors, unsigned generation);
     extern std::pair<bool, float> passedSurvivalCriterion(const Indiv &indiv, unsigned challenge);
@@ -219,12 +224,11 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     std::vector<std::pair<uint16_t, float>> parentsCats; // <indiv index, score>
 
     // This container will hold the genomes of the survivors
-    std::vector<Genome> parentGenomesMice;
-    std::vector<Genome> parentGenomesCats;
+    std::vector<std::pair<Genome, float>> parentGenomesMice; // <indiv genome, score>
+    std::vector<std::pair<Genome, float>> parentGenomesCats; // <indiv genome, score>
 
     std::cout << "Starting population for generation: " << generation << " Population: " << p.population << std::endl;
 
-    std::vector<Indiv> indivs; // container for the individuals, from which the genomes are used in the next generation
     if (p.challengeMice != CHALLENGE_ALTRUISM && p.challengeCats != CHALLENGE_ALTRUISM) {
         // First, make a list of all the individuals who will become parents; save
         // their scores for later sorting. Indexes start at 1.
@@ -242,7 +246,6 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                 if (passed.first && !peeps[index].nnet.connections.empty()) {
                     numberOfFoodEaten = numberOfFoodEaten + peeps[index].foodEaten;
                     parentsMice.push_back( { index, passed.second } ); // passed.second = score
-                    indivs.push_back(peeps[index]);
                 }
                 meanScoreMice = meanScoreMice + passed.second;
             } else if (peeps[index].species == "cat") {
@@ -254,7 +257,6 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                     numberOfMiceEaten = numberOfMiceEaten + peeps[index].foodEaten;
                     successfullCats = successfullCats + 1;
                     parentsCats.push_back( { index, passed.second } ); // passed.second = score
-                    indivs.push_back(peeps[index]);
                 }
                 meanScoreCats = meanScoreCats + passed.second;
             }
@@ -355,23 +357,35 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     // scores if the parents[] container was sorted by score
     parentGenomesMice.reserve(parentsMice.size());
     for (const std::pair<uint16_t, float> &parent : parentsMice) {
-        parentGenomesMice.push_back(peeps[parent.first].genome);
+        parentGenomesMice.push_back({peeps[parent.first].genome, peeps[parent.first].foodEaten});
     }
     parentGenomesCats.reserve(parentsCats.size());
     for (const std::pair<uint16_t, float> &parent : parentsCats) {
-        parentGenomesCats.push_back(peeps[parent.first].genome);
+        parentGenomesCats.push_back({peeps[parent.first].genome, peeps[parent.first].foodEaten});
     }
+
+
 
     std::cout << "Gen " << generation << ", " << parentGenomesMice.size() << " survived mice" << std::endl;
     std::cout << "Gen " << generation << ", " << unsuccessfullMice << " mice which did not survive" << std::endl;
     std::cout << "Gen " << generation << ", " << parentGenomesCats.size() << " survived cats" << std::endl;
     std::cout << "Gen " << generation << ", " << unsuccessfullCats << " cats which did not survive" << std::endl;
+    std::cout << "Gen " << generation << ", " << numberOfFoodEaten << " total food eaten by mice" << std::endl;
     std::cout << "Gen " << generation << ", " << numberOfMiceEaten << " number of mice eaten" << std::endl;
     std::cout << "Gen " << generation << ", " << successfullCats << " number of cats that ate mice" << std::endl;
     std::cout << "Gen " << generation << ", " << (!parentsCats.empty() ? parentsCats.at(parentsCats.size() / 2).second : 0) << " median of eaten mice" << std::endl;
-    unsigned numberOfMice = static_cast<uint16_t>(static_cast<float>(numberOfFoodEaten) * p.miceOffspringPerFood);
-    unsigned numberOfCats = static_cast<uint16_t>(static_cast<float>(murderCount) * p.catOffspringPerKill);
-    appendEpochLog(generation, parentGenomesMice.size(), parentGenomesCats.size(), numberOfFoodEaten, murderCount, numberOfMice, numberOfCats, foodLayer.getRemainingFoodTiles());
+
+    unsigned numberOfMice = std::lround(static_cast<double>(numberOfFoodEaten) * p.miceOffspringPerFood);
+    unsigned numberOfCats = std::lround(static_cast<double>(murderCount) * p.catOffspringPerKill);
+
+    // the number of mice and cats only changes in the next generation, if dynamicPopulation is true
+    if (p.dynamicPopulation) {
+        appendEpochLog(generation, parentGenomesMice.size(), parentGenomesCats.size(), numberOfFoodEaten, murderCount, numberOfMice, numberOfCats, foodLayer.getRemainingFoodTiles());
+    } else {
+        appendEpochLog(generation, parentGenomesMice.size(), parentGenomesCats.size(), numberOfFoodEaten, murderCount, static_cast<unsigned>(p.population * p.miceRatio), p.population - static_cast<unsigned>(p.population * p.miceRatio), foodLayer.getRemainingFoodTiles());
+    }
+
+    appendBehaviourLog(generation, murderCount);
     if ((parentGenomesMice.size() + parentGenomesCats.size()) > 0 && (generation % p.genomeAnalysisStride == 0)) { // was counting cats twice and mice never
         displaySampleGenomes(p.displaySampleGenomes, generation, highestScoredMice, highestScoredCats);
         if (meanScoreMice >= p.meanScoreMice) {
@@ -393,7 +407,7 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
     // Now we have a container of zero or more parents' genomes
 
     // if one of the two species is extinct (is not able to reproduce at least on offspring)
-    if (!parentGenomesMice.empty() && !parentGenomesCats.empty() && numberOfMice > 0 && numberOfCats > 0) {
+    if (!parentGenomesMice.empty() && !parentGenomesCats.empty() && (p.dynamicPopulation == false || (numberOfMice > 0 && numberOfCats > 0))) {
 
         // Spawn a new generation
         if (p.dynamicPopulation == true) {
@@ -402,22 +416,24 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
         }
 
         peeps.init(p.population);
-        initializeNewGeneration(parentGenomesMice, parentGenomesCats, generation + 1, indivs);
+        initializeNewGeneration(parentGenomesMice, parentGenomesCats, generation + 1);
     } else {
         // Special case: there are no surviving parents or only surviving parents from one species:
 
         //std::cout << "No survivors in the generation" << std::endl;
-        if (numberOfMice == 0) {
-            std::cout << "Extinct: mice at generation " << generation << std::endl;
-            appendEpochLogExtinction(generation, "mice");
-        }
-        if (numberOfCats == 0) {
-            std::cout << "Extinct: cats at generation " << generation << std::endl;
-            appendEpochLogExtinction(generation, "cats");
+        if (numberOfMice == 0 && numberOfCats == 0) {
+            std::cout << "Extinct: mice and cats at generation " << generation << " in attempt " << restartOnExtinctionCounter << std::endl;
+            appendEpochLogExtinction(generation, "mice and cats", restartOnExtinctionCounter);
+        } else if (numberOfMice == 0) {
+            std::cout << "Extinct: mice at generation " << generation << " in attempt " << restartOnExtinctionCounter << std::endl;
+            appendEpochLogExtinction(generation, "mice", restartOnExtinctionCounter);
+        } else {
+            std::cout << "Extinct: cats at generation " << generation << " in attempt " << restartOnExtinctionCounter << std::endl;
+            appendEpochLogExtinction(generation, "cats", restartOnExtinctionCounter);
         }
 
         // start the simulation over from scratch with randomly-generated genomes, if restartOnExtinctionLimit is larger than zero
-        if (p.restartOnExtinctionLimit > 0) {
+        if (restartOnExtinctionCounter < p.restartOnExtinctionLimit) {
             if (std::getenv("SLURM_JOB_ID") != nullptr) {
                 if (p.deterministic) {
                     std::random_device rd;
@@ -438,6 +454,17 @@ unsigned spawnNewGeneration(unsigned generation, unsigned murderCount)
                 }
             } else {
                 paramManager.updateFromConfigFile(0);
+
+                // Pick a new seed after
+                if (p.deterministic == true) {
+                    unsigned seed = randomUint();
+                    while (seed == p.RNGSeed) {
+                        seed = randomUint();
+                    }
+                    p.RNGSeed = seed;
+                }
+
+                randomUint.initialize(); // reinitialize the RNG to avoid extinction on restart
                 peeps.init(p.population);
                 initializeGeneration0();
             }

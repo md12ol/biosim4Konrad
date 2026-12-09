@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <filesystem>
 #include "simulator.h"     // the simulator data structures
+#include "behaviourLog.h"
 #include "heatmapWriter.h"
 #include "imageWriter.h"   // this is for generating the movies
 #include "clearDirectories.h" // clear directories at the beginning of a simulation
@@ -25,7 +26,7 @@ namespace BS {
 extern void initializeGeneration0();
 extern void initializeGeneration0Once(unsigned run);
 extern unsigned getSimulationRunInformation(unsigned run, unsigned murderCount);
-extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount);
+extern unsigned spawnNewGeneration(unsigned generation, unsigned murderCount, unsigned restartOnExtinctionCounter);
 extern void displaySampleGenomes(unsigned count, unsigned generation, std::vector<uint16_t> miceIndexes = {}, std::vector<uint16_t> catsIndexes = {});
 extern void executeActions(Indiv &indiv, std::array<float, Action::NUM_ACTIONS> &actionLevels);
 extern void endOfSimStep(unsigned simStep, unsigned run, unsigned generation);
@@ -37,6 +38,7 @@ FoodLayer foodLayer; // A 2D array of food tiles that overlay the world grid
 Signals signals;  // A 2D array of pheromones that overlay the world grid
 Peeps peeps;      // The container of all the individuals in the population
 ImageWriter imageWriter; // This is for generating the movies
+BehaviourLog behaviourLog; // This is for saving and calculating values about behaviour of indivs
 
 // The paramManager maintains a private copy of the parameter values, and a copy
 // is available read-only through global variable p. Although this is not
@@ -134,6 +136,8 @@ void simulator(int argc, char **argv) {
 
         randomUint.initialize(); // seed the RNG for main-thread use
 
+        behaviourLog.initialize();
+
         // Set the path, where simulation data saved and also
         // clear given directories so that they only contain files from the current simulation.
         if (run == 0) {
@@ -163,6 +167,7 @@ void simulator(int argc, char **argv) {
         unitTestGeneratingGenomesFromTextFile();
         */
 
+        unsigned restartOnExtinctionCounter = 0;
         unsigned generation = 0;
         if (p.numRuns == 1) {
             initializeGeneration0(); // starting population
@@ -234,21 +239,14 @@ void simulator(int argc, char **argv) {
                     // Only spawn a new generation, if we have a single run
                     if (p.numRuns == 1) {
                         paramManager.updateFromConfigFile(generation + 1);
-                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount);
+                        unsigned numberSurvivors = spawnNewGeneration(generation, murderCount, restartOnExtinctionCounter);
                         if (numberSurvivors == 0 || numberSurvivors == -1) {
-                            if (std::getenv("SLURM_JOB_ID") != nullptr || p.restartOnExtinctionLimit == 0) {
-                                std::cout << "Simulator exit." << std::endl;
+                            if (std::getenv("SLURM_JOB_ID") != nullptr || restartOnExtinctionCounter == p.restartOnExtinctionLimit) {
                                 runMode = RunMode::ABORT; // set the runMode to abort the simulation
                             }
                             else {
                                 generation = 0;  // start over
-                                p.restartOnExtinctionLimit = p.restartOnExtinctionLimit - 1; // reduce restart limit
-                                //paramManager.updateFromConfigFile(0); // reset population, miceRatio...
-                                if (p.deterministic != true) {
-                                    randomUint.initialize(); // reinitialize the RNG to avoid extinction on restart
-                                } else {
-                                    p.RNGSeed = randomUint(0, 4294967295);
-                                }
+                                restartOnExtinctionCounter = restartOnExtinctionCounter + 1; // raise restart counter
                             }
                         } else {
                             ++generation;
