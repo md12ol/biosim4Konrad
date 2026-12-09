@@ -1,5 +1,6 @@
 // endOfSimStep.cpp
 
+#include <cassert>
 #include <iostream>
 #include <cmath>
 #include "simulator.h"
@@ -79,7 +80,10 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
     if (p.challengeMice == CHALLENGE_MICE) {
         auto const &foodAreaLocs = grid.getFoodAreaLocations();
         auto const &safeFoodAreaLocs = grid.getSafeFoodAreaLocations();
-        for (uint16_t index = 1; index <= p.population; ++index) { // index 0 is reserved
+        auto const &safeAreaLocs = grid.getSafeAreaLocations();
+        float meanMiceCatDistanceForSimStep = 0.0;
+        for (uint16_t index = 1; index <= p.population; ++index) {
+            // index 0 is reserved
             Indiv &indiv = peeps[index];
             for (Coord loc : foodAreaLocs) {
                 if (loc == indiv.loc) {
@@ -99,8 +103,64 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
                         foodLayer.decrement(loc.x, loc.y);
                         indiv.foodEaten = indiv.foodEaten + 1;
                     }
+            if (indiv.species == "mouse") {
+                if (std::find(foodAreaLocs.begin(), foodAreaLocs.end(), indiv.loc) != foodAreaLocs.end()) {
+                    indiv.foodEaten = indiv.foodEaten + 1;
+
+                    // Add to behaviour log
+                    behaviourLog.miceFood = behaviourLog.miceFood + 1;
+
+                } else if (std::find(safeFoodAreaLocs.begin(), safeFoodAreaLocs.end(), indiv.loc) != safeFoodAreaLocs.end()) {
+                    indiv.foodEaten = indiv.foodEaten + 1;
+
+                    // Add to behaviour log
+                    behaviourLog.miceRefugeFood = behaviourLog.miceRefugeFood + 1;
+
+                } else if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), indiv.loc) != safeAreaLocs.end()) {
+
+                    // Add to the behaviour log
+                    behaviourLog.miceRefuge = behaviourLog.miceRefuge + 1;
+
+                } else {
+                    // Add to the behaviour log
+                    behaviourLog.miceExposed = behaviourLog.miceExposed + 1;
                 }
+
+                // For every tenth simStep: calculate the mean mice cat distance
+                if (simStep == 0 || simStep % 10 == 0) {
+
+                    float shortestMouseCatDistance = std::numeric_limits<float>::max();
+
+                    // Get the shortest distance between a mouse and the nearest cat
+                    for (uint16_t index = 1; index <= p.population; ++index) {
+                        if (grid.getDistance(peeps[index].loc, indiv.loc) < shortestMouseCatDistance && peeps[index].species == "cat") {
+                            shortestMouseCatDistance = grid.getDistance(peeps[index].loc, indiv.loc);
+                        }
+                    }
+
+                    // Distance to cat is the shortestDistanceForMouse, so add it to means
+                    meanMiceCatDistanceForSimStep = meanMiceCatDistanceForSimStep + (shortestMouseCatDistance - meanMiceCatDistanceForSimStep) / static_cast<float>(index);
+                }
+            } else {
+                bool safeAreaFound = false;
+
+                // Check, if the cat is within 3 cells of a safe area
+                auto f = [&](Coord loc) {
+                    if (std::find(safeAreaLocs.begin(), safeAreaLocs.end(), loc) != safeAreaLocs.end() || std::find(safeFoodAreaLocs.begin(), safeFoodAreaLocs.end(), loc) != safeFoodAreaLocs.end()) {
+                        safeAreaFound = true;
+                    }
+                };
+
+                visitNeighborhood(indiv.loc, 3.0, f);
+                if (safeAreaFound) {
+                    // Raise the counter for cats near safe areas
+                    behaviourLog.catsNearSafeAreas = behaviourLog.catsNearSafeAreas + 1;
+                }
+                behaviourLog.catsAllLocations = behaviourLog.catsAllLocations + 1;
             }
+        }
+        if (simStep == 0 || simStep % 10 == 0) {
+            behaviourLog.addToIncrementalMeanMouseCatDistance(simStep, meanMiceCatDistanceForSimStep);
         }
     }
 
