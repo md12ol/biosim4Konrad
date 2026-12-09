@@ -61,4 +61,10 @@ uint16_t Grid::countLocations(const uint16_t type) const {
     return count;
 }
 
+
+// This is a utility function which calculates the euclidean distance between two locations and returns it.
+float Grid::getDistance(Coord loc1, Coord loc2) const {
+    return static_cast<float>(std::sqrt(std::pow(loc2.x - loc1.x, 2) + std::pow(loc2.y - loc1.y, 2)));
+}
+
 } // end namespace BS

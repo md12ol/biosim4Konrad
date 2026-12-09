@@ -58,6 +58,7 @@ public:
     void set(uint16_t x, uint16_t y, uint16_t val) { data[x][y] = val; }
     Coord findValidLocation(bool isMouse) const;
     uint16_t countLocations(uint16_t type) const;
+    float getDistance(Coord loc1, Coord loc2) const;
     void createBarrier(unsigned barrierType);
     void createSafeArea(unsigned safeAreaType);
     void createFoodArea(unsigned foodAreaType);

@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <filesystem>
 #include "simulator.h"     // the simulator data structures
+#include "behaviourLog.h"
 #include "heatmapWriter.h"
 #include "imageWriter.h"   // this is for generating the movies
 #include "clearDirectories.h" // clear directories at the beginning of a simulation
@@ -36,6 +37,7 @@ Grid grid;        // The 2D world where the creatures live
 Signals signals;  // A 2D array of pheromones that overlay the world grid
 Peeps peeps;      // The container of all the individuals in the population
 ImageWriter imageWriter; // This is for generating the movies
+BehaviourLog behaviourLog; // This is for saving and calculating values about behaviour of indivs
 
 // The paramManager maintains a private copy of the parameter values, and a copy
 // is available read-only through global variable p. Although this is not
@@ -132,6 +134,8 @@ void simulator(int argc, char **argv) {
         paramManager.checkParameters(); // check and report any problems
 
         randomUint.initialize(); // seed the RNG for main-thread use
+
+        behaviourLog.initialize();
 
         // Set the path, where simulation data saved and also
         // clear given directories so that they only contain files from the current simulation.
