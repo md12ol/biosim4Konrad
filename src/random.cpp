@@ -59,7 +59,7 @@ void RandomUintGenerator::initialize()
         // resolution and multiple threads might be initializing their
         // instances at nearly the same time, so we'll add the thread
         // number to uniquely seed mt19937 per-thread.
-        std::mt19937 generator(time(0) + omp_get_thread_num());
+        std::mt19937 generator(time(nullptr) + omp_get_thread_num());
 
         // Initialize Marsaglia, but don't let any of the values be zero:
         do { rngx = generator(); } while (rngx == 0);

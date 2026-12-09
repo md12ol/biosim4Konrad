@@ -46,12 +46,16 @@ def getData(outputDir, logName):
                     # split the first line into separate values
                     separateValuesName = generationData[0].split(" ")
 
+                    # try to remove unnecessary line break symbol (\n)
+                    separateValuesName[len(separateValuesName) - 1] = separateValuesName[len(separateValuesName) - 1].split("\n")[0]
+
                     # get the index of the logName
                     logSpecifierIndex = separateValuesName.index(logName)
 
                     # access the last line and get the value
                     separateValuesLast = generationData[len(generationData) - 1].split(" ")
                     value = separateValuesLast[logSpecifierIndex]
+                    print(value)
 
                     # Append data value to the experimentDataList
                     experimentDataList.append(float(value))

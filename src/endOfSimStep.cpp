@@ -85,6 +85,24 @@ void endOfSimStep(unsigned simStep, unsigned run, unsigned generation) {
         for (uint16_t index = 1; index <= p.population; ++index) {
             // index 0 is reserved
             Indiv &indiv = peeps[index];
+            for (Coord loc : foodAreaLocs) {
+                if (loc == indiv.loc) {
+                    if (p.foodPerTile == 0) {
+                        indiv.foodEaten = indiv.foodEaten + 1;
+                    } else if (foodLayer.at(loc) >= 1.0) {
+                        foodLayer.decrement(loc.x, loc.y);
+                        indiv.foodEaten = indiv.foodEaten + 1;
+                    }
+                }
+            }
+            for (Coord loc : safeFoodAreaLocs) {
+                if (loc == indiv.loc) {
+                    if (p.foodPerTile == 0) {
+                        indiv.foodEaten = indiv.foodEaten + 1;
+                    } else if (foodLayer.at(loc) >= 1.0) {
+                        foodLayer.decrement(loc.x, loc.y);
+                        indiv.foodEaten = indiv.foodEaten + 1;
+                    }
             if (indiv.species == "mouse") {
                 if (std::find(foodAreaLocs.begin(), foodAreaLocs.end(), indiv.loc) != foodAreaLocs.end()) {
                     indiv.foodEaten = indiv.foodEaten + 1;

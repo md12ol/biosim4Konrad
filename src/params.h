@@ -26,6 +26,9 @@ struct Params {
     mutable unsigned population; // >= 0
     mutable double miceRatio; // 0.0..1.0
     bool dynamicPopulation;
+    float miceOffspringPerFood;
+    float catOffspringPerKill;
+    mutable unsigned restartOnExtinctionLimit;
     unsigned stepsPerGeneration; // > 0
     unsigned maxGenerations; // >= 0
     unsigned numThreads; // > 0
@@ -56,7 +59,7 @@ struct Params {
     unsigned genomeAnalysisStride; // > 0
     unsigned displaySampleGenomes; // >= 0
     bool displayBestGenomes;
-    unsigned genomeComparisonMethod; // 0 = Jaro-Winkler; 1 = Hamming
+    unsigned genomeComparisonMethod; // 0 = Jaro-Winkler; 1 = Hamming; 2 = Hamming byte-by-byte
     bool updateGraphLog;
     unsigned updateGraphLogStride; // > 0
     bool logGeneration;
@@ -72,6 +75,10 @@ struct Params {
     bool logEatenFood;
     bool logEatenFoodMice;
     bool logEatenFoodCats;
+    bool logNextGenerationPopulationNumber;
+    bool logNextGenerationPopulationNumberMice;
+    bool logNextGenerationPopulationNumberCats;
+    bool logRemainingFood;
     unsigned challengeMice;
     unsigned challengeCats;
     mutable std::vector<Coord> micePositions;
@@ -79,13 +86,15 @@ struct Params {
     bool staticMicePositions;
     bool staticCatPositions;
     unsigned foodAreaType; // >= 0
+    unsigned foodPerTile; // >= 0
+    float foodRegrowth;
     bool displayFoodLocations;
     unsigned barrierType; // >= 0
     unsigned safeAreaType; // >= 0
     bool displaySafeAreas;
     bool spawnMiceInSafeAreas;
     bool deterministic;
-    unsigned RNGSeed; // >= 0
+    mutable unsigned RNGSeed; // >= 0
 
     // These are used to save parameters of a simulation with multiple runs
     mutable unsigned meanSurvivors;
