@@ -484,6 +484,9 @@ November 11th, 2026
 November 18th, 2026
     >>  Finish the runs on the cluster, transfer the data locally, and run the post-processing on the local data. Then show Michael.
     >>  Keep working through the issues.
+
+December 4th, 2026
+    >>  
     
 
 Schedule
