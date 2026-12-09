@@ -166,7 +166,7 @@ void Peeps::queueForKill(const Indiv &cat, const Indiv &mouse)
 // distance from a mouse to the nearest food area and safe area.
 void Peeps::drainKillQueue()
 {
-    auto const &foodAreaLocs = grid.getFoodAreaLocations();
+    auto const &foodAreaLocsAtBeginning = grid.getFoodAreaLocationsAtBeginning();
     auto const &safeFoodAreaLocs = grid.getSafeFoodAreaLocations();
     auto const &safeAreaLocs = grid.getSafeAreaLocations();
 
@@ -188,8 +188,8 @@ void Peeps::drainKillQueue()
             }
         }
 
-        // Loop for distances between eaten mice and food areas
-        for (Coord loc : foodAreaLocs) {
+        // Loop for distances between eaten mice and food areas (the ones defined by foodAreaType at the start)
+        for (Coord loc : foodAreaLocsAtBeginning) {
             if (grid.getDistance(loc, individuals[mouse].loc) < nearestMouseFoodAreaDistance) {
                 nearestMouseFoodAreaDistance = grid.getDistance(loc, individuals[mouse].loc);
             }

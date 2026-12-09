@@ -543,7 +543,7 @@ void appendBehaviourLog(unsigned generation, unsigned murderCount) {
 
         foutput << generation;
         foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEAREA)) : "NA");
-        foutput << " " << behaviourLog.calculatePercentage(FOODAREA);
+        foutput << " " << (p.foodAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(FOODAREA)) : "NA");
         foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEFOODAREA)) : "NA");
         foutput << " " << behaviourLog.calculatePercentage(EMPTY);
         foutput << " " << behaviourLog.incrementalMeanMouseCatDistance;

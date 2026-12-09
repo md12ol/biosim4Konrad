@@ -26,6 +26,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                 if (grid.isEmptyAt(Coord(x, y))) {
                     grid.set(x, y, FOODAREA);
                     foodAreaLocations.push_back( {x, y} );
+                    foodAreaLocationsAtGenerationStart.push_back({x, y} );
                 }
             }
         }
@@ -48,6 +49,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                     if (grid.isEmptyAt(Coord(x, y))) {
                         grid.set(x, y, FOODAREA);
                         foodAreaLocations.push_back( {x, y} );
+                        foodAreaLocationsAtGenerationStart.push_back({x, y} );
                     }
                 }
             }
@@ -67,6 +69,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                     if (grid.isEmptyAt(Coord(x, y))) {
                         grid.set(x, y, FOODAREA);
                         foodAreaLocations.push_back( {x, y} );
+                        foodAreaLocationsAtGenerationStart.push_back({x, y} );
                     }
                 }
             }
@@ -116,6 +119,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                     if (grid.isEmptyAt(Coord(x, y))) {
                         grid.set(x, y, FOODAREA);
                         foodAreaLocations.push_back( {x, y} );
+                        foodAreaLocationsAtGenerationStart.push_back({x, y} );
                     }
                 }
             }
@@ -155,6 +159,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                 if (grid.isEmptyAt(loc)) {
                     grid.set(loc, FOODAREA);
                     foodAreaLocations.push_back(loc);
+                    foodAreaLocationsAtGenerationStart.push_back(loc);
                 }
             };
 
@@ -174,6 +179,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                 if (grid.isEmptyAt(loc)) {
                     grid.set(loc, FOODAREA);
                     foodAreaLocations.push_back(loc);
+                    foodAreaLocationsAtGenerationStart.push_back(loc);
                 }
             };
 
@@ -202,6 +208,7 @@ void Grid::createFoodArea(unsigned foodAreaType)
                 }
                 grid.set(loc, FOODAREA);
                 foodAreaLocations.push_back(loc);
+                foodAreaLocationsAtGenerationStart.push_back(loc);
             }
         }
         break;

@@ -73,6 +73,7 @@ public:
     const std::vector<Coord> &getFoodAreaCenters() const { return foodAreaCenters; }
     const std::vector<Coord> &getSafeFoodAreaLocations() const { return safeFoodAreaLocations; }
     const std::vector<Coord> &getSafeFoodAreaCenters() const { return safeFoodAreaCenters; }
+    const std::vector<Coord> &getFoodAreaLocationsAtBeginning() const { return foodAreaLocationsAtGenerationStart; }
     // Direct access:
     Column & operator[](uint16_t columnXNum) { return data[columnXNum]; }
     const Column & operator[](uint16_t columnXNum) const { return data[columnXNum]; }
@@ -86,6 +87,7 @@ private:
     std::vector<Coord> foodAreaCenters;
     std::vector<Coord> safeFoodAreaLocations;
     std::vector<Coord> safeFoodAreaCenters;
+    std::vector<Coord> foodAreaLocationsAtGenerationStart;
 };
 
 extern void visitNeighborhood(Coord loc, float radius, std::function<void(Coord)> f);
