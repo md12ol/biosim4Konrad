@@ -509,6 +509,7 @@ void appendEpochLogExtinction(unsigned generation, const std::string& species, u
 
     // Copy the current epoch-log.txt into a new numbered file to keep results from the previous generation
     std::filesystem::copy_file(p.outputPath + p.logDir + "/epoch-log.txt", p.outputPath + p.logDir + "/epoch-log-" + std::to_string(restartOnExtinctionCounter) + ".txt", std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::copy_file(p.outputPath + p.logDir + "/behaviour-log.csv", p.outputPath + p.logDir + "behaviour-log-" + std::to_string(restartOnExtinctionCounter) + ".csv", std::filesystem::copy_options::overwrite_existing);
 }
 
 
