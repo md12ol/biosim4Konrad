@@ -369,7 +369,7 @@ float averageGenomeLength(const std::string& species)
 // The epoch log contains one line per generation in a format that can be
 // fed to graphlog.gp to produce a chart of the simulation progress.
 // ToDo: remove hardcoded filename.
-void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount)
+void appendEpochLog(unsigned generation, unsigned survivedMice, unsigned survivedCats, unsigned eatenFoodByMice, unsigned murderCount, unsigned nextGenerationPopulationNumberMice, unsigned nextGenerationPopulationNumberCats, unsigned remainingFood)
 {
     std::ofstream foutput;
 
@@ -421,6 +421,18 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
             if (p.logEatenFood ==  true) {
                 foutput << " EatenFoodCats";
             }
+            if (p.logNextGenerationPopulationNumber ==  true) {
+                foutput << " NextGenerationPopulationNumber";
+            }
+            if (p.logNextGenerationPopulationNumberMice ==  true) {
+                foutput << " NextGenerationPopulationNumberMice";
+            }
+            if (p.logNextGenerationPopulationNumberCats ==  true) {
+                foutput << " NextGenerationPopulationNumberCats";
+            }
+            if (p.logRemainingFood ==  true) {
+                foutput << " RemainingFood";
+            }
             foutput << std::endl;
         }
 
@@ -428,7 +440,7 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
             foutput << generation;
         }
         if (p.logSurvivors == true) {
-            foutput << " " << numberSurvivors;
+            foutput << " " << survivedMice + survivedCats;
         }
         if (p.logSurvivorsMice == true) {
             foutput << " " << survivedMice;
@@ -463,12 +475,91 @@ void appendEpochLog(unsigned generation, unsigned numberSurvivors, unsigned surv
         if (p.logEatenFoodCats == true) {
             foutput << " " << murderCount;
         }
+        if (p.logNextGenerationPopulationNumber == true) {
+            foutput << " " << nextGenerationPopulationNumberMice + nextGenerationPopulationNumberCats;
+        }
+        if (p.logNextGenerationPopulationNumberMice == true) {
+            foutput << " " << nextGenerationPopulationNumberMice;
+        }
+        if (p.logNextGenerationPopulationNumberCats == true) {
+            foutput << " " << nextGenerationPopulationNumberCats;
+        }
+        if (p.logRemainingFood == true) {
+            foutput << " " << remainingFood;
+        }
         foutput << std::endl;
     } else {
         assert(false);
     }
 }
 
+
+// The epoch log contains one line per generation in a format that can be
+// fed to graphlog.gp to produce a chart of the simulation progress.
+// Add a line for an extincted species to the epoch log.
+void appendEpochLogExtinction(unsigned generation, const std::string& species, unsigned restartOnExtinctionCounter)
+{
+    std::ofstream foutput(p.outputPath + p.logDir + "/extinctions.txt", std::ios::app);
+
+    if (foutput.is_open()) {
+        foutput << "Extinct: " << species << " at generation " << generation << " in attempt " << restartOnExtinctionCounter << std::endl;
+    } else {
+        assert(false);
+    }
+
+    // Copy the current epoch-log.txt into a new numbered file to keep results from the previous generation
+    std::filesystem::copy_file(p.outputPath + p.logDir + "/epoch-log.txt", p.outputPath + p.logDir + "/epoch-log-" + std::to_string(restartOnExtinctionCounter) + ".txt", std::filesystem::copy_options::overwrite_existing);
+}
+
+
+// The behaviour log contains one line per generation in a table format.
+void appendBehaviourLog(unsigned generation, unsigned murderCount) {
+
+    std::ofstream foutput;
+
+    if (generation == 0) {
+        foutput.open(p.outputPath + p.logDir + "/behaviour-log.csv");
+        foutput.close();
+    }
+
+    foutput.open(p.outputPath + p.logDir + "/behaviour-log.csv", std::ios::app);
+
+    if (foutput.is_open()) {
+        if (generation == 0) {
+            foutput << "generation";
+            foutput << " miceRefuge";
+            foutput << " miceFood";
+            foutput << " miceRefugeFood";
+            foutput << " miceExposed";
+            foutput << " meanMouseCatDistance";
+            foutput << " kills";
+            foutput << " meanKillRefugeDistance";
+            foutput << " medianKillRefugeDistance";
+            foutput << " meanKillFoodDistance";
+            foutput << " medianKillFoodDistance";
+            foutput << " catsNearRefuge";
+            foutput << std::endl;
+        }
+
+        foutput << generation;
+        foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEAREA)) : "NA");
+        foutput << " " << behaviourLog.calculatePercentage(FOODAREA);
+        foutput << " " << (p.safeAreaType != 0 ? std::to_string(behaviourLog.calculatePercentage(SAFEFOODAREA)) : "NA");
+        foutput << " " << behaviourLog.calculatePercentage(EMPTY);
+        foutput << " " << behaviourLog.incrementalMeanMouseCatDistance;
+        foutput << " " << murderCount;
+        foutput << " " << (behaviourLog.calculateMeanEatenMouseCellDistance(SAFEAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMeanEatenMouseCellDistance(SAFEAREA)));
+        foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(SAFEAREA)));
+        foutput << " " << (behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMeanEatenMouseCellDistance(FOODAREA)));
+        foutput << " " << (behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA) == -1.0 ? "NA" : std::to_string(behaviourLog.calculateMedianEatenMouseCellDistance(FOODAREA)));
+        foutput << " " << (p.safeAreaType != 0 ? std::to_string(static_cast<float>(behaviourLog.catsNearSafeAreas) / static_cast<float>(behaviourLog.catsAllLocations)) : "NA");
+
+        foutput << std::endl;
+
+    } else {
+        assert(false);
+    }
+}
 
 // Create textfile which contains maximum population range
 void createPopulationRange()

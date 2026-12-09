@@ -1,5 +1,6 @@
 #include "clearDirectories.h"
 
+
 #include "simulator.h"
 #include <iostream>
 #include <filesystem>
@@ -11,6 +12,7 @@ namespace BS {
         std::filesystem::path heatmapDir = p.outputPath + p.heatmapDir;
         std::filesystem::path imageDir = p.outputPath + p.imageDir;
         std::filesystem::path netDir = p.outputPath + p.netDir;
+        std::filesystem::path logDir = p.outputPath + p.logDir;
 
         if (p.numRuns == 1) {
             for (const auto& entry : std::filesystem::directory_iterator(genomeDir)) {
@@ -32,6 +34,13 @@ namespace BS {
 
         for (const auto& entry : std::filesystem::directory_iterator(netDir)) {
             std::filesystem::remove_all(entry.path());
+        }
+
+        for (const auto& entry : std::filesystem::directory_iterator(logDir)) {
+            const std::string& fileName = entry.path().filename().string();
+            if (fileName == "extinctions.txt" || fileName.find("epoch-log-") != std::string::npos) {
+                std::filesystem::remove_all(entry.path());
+            }
         }
     }
 }
