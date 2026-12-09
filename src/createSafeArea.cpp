@@ -226,7 +226,7 @@ namespace BS {
                 unsigned verticalSliceSize = p.sizeY / (numberOfLocations + 1);
 
                 for (unsigned n = 1; n <= numberOfLocations; ++n) {
-                    Coord loc = { (int16_t)(p.sizeX / 2),
+                    Coord loc = { (int16_t)(p.sizeX / 2 + p.safeAreaOffset),
                                   (int16_t)(n * verticalSliceSize) };
                     visitNeighborhood(loc, radius, f);
                     safeAreaCenters.push_back(loc);

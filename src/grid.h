@@ -58,12 +58,16 @@ public:
     void set(uint16_t x, uint16_t y, uint16_t val) { data[x][y] = val; }
     Coord findValidLocation(bool isMouse) const;
     uint16_t countLocations(uint16_t type) const;
+    float getDistance(Coord loc1, Coord loc2) const;
     void createBarrier(unsigned barrierType);
     void createSafeArea(unsigned safeAreaType);
     void createFoodArea(unsigned foodAreaType);
     const std::vector<Coord> &getBarrierLocations() const { return barrierLocations; }
     const std::vector<Coord> &getBarrierCenters() const { return barrierCenters; }
     const std::vector<Coord> &getSafeAreaLocations() const { return safeAreaLocations; }
+    std::vector<Coord> &getSafeAreaLocations() { return safeAreaLocations; } // write access
+    std::vector<Coord> &getFoodAreaLocations() { return foodAreaLocations; } // write access
+    std::vector<Coord> &getSafeFoodAreaLocations() { return safeFoodAreaLocations; } // write access
     const std::vector<Coord> &getSafeAreaCenters() const { return safeAreaCenters; }
     const std::vector<Coord> &getFoodAreaLocations() const { return foodAreaLocations; }
     const std::vector<Coord> &getFoodAreaCenters() const { return foodAreaCenters; }

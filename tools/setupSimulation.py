@@ -31,8 +31,8 @@ from itertools import product
 import shutil
 
 # global parameters which influence the folder structure and the config files
-outputDir = "outputEvolutions1"
-numReplicates = 10
+outputDir = "outputTest"
+numReplicates = 3
 
 # global parameters which influence the config files and data table
 # (the functionality of each parameter is described in "biosim4.ini")
@@ -43,16 +43,18 @@ sizeY = ["128"]
 population = ["1000"]
 miceRatio = ["0.9"]
 dynamicPopulation = ["true", "false"]
-stepsPerGeneration = ["500"]
-maxGenerations = ["100000"] # set the strides to 1000
+miceOffspringPerFood = ["0.5"]
+catOffspringPerKill = ["0.17"]
+stepsPerGeneration = ["300"]
+maxGenerations = ["100"]
 genomeInitialLengthMin = ["24"]
 genomeInitialLengthMax = ["24"]
 genomeMaxLength = ["300"]
-maxNumberNeurons = ["5", "10"]
+maxNumberNeurons = ["5"]
 killEnable = ["true"]
 sexualReproduction = ["true"]
 chooseParentsByFitness = ["true"]
-pointMutationRate = ["0.001", "0.01"]
+pointMutationRate = ["0.001"]
 responsivenessCurveKFactor = ["2"]
 populationSensorRadius = ["2.5"]
 longProbeDistance = ["16"]
@@ -65,11 +67,18 @@ genomeCatsTextFile = ["none"]
 challengeMice = ["20"]
 challengeCats = ["19"]
 foodAreaType = ["6"]
+foodPerTile = ["5"]
+foodRegrowth = ["0"]
 barrierType = ["0"]
 safeAreaType = ["6"]
+safeAreaOffset = ["0", "58", "-59"]
 spawnMiceInSafeAreas = ["false"]
 deterministic = ["false"]
 RNGSeed = ["12345678"]
+foodPerTile = ["5"]
+foodRegrowth = ["0.0", "0.5", "1.0"]
+miceOffspringPerFood = ["0.5"]
+catOffspringPerKill = ["0.17"]
 
 
 # modifies a single, specified line in the given config file
@@ -123,13 +132,13 @@ def create_dat_table_entry(path):
 def create_config_files():
     experimentIndex = 1
     replicateIndex = 1
-    for a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, ab, ac, ad, ae, af, ag, ah, ai in product(staticMicePositions, staticCatPositions,
+    for a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an in product(staticMicePositions, staticCatPositions,
     sizeX, sizeY, population, miceRatio, dynamicPopulation, stepsPerGeneration, maxGenerations, genomeInitialLengthMin, genomeInitialLengthMax,
     genomeMaxLength, maxNumberNeurons, killEnable, sexualReproduction, chooseParentsByFitness, pointMutationRate,
     responsivenessCurveKFactor, populationSensorRadius, longProbeDistance, shortProbeBarrierDistance,
     shortProbeSafeAreaDistance, shortProbeFoodAreaDistance, signalSensorRadius, genomeMiceTextFile, genomeCatsTextFile,
-    challengeMice, challengeCats, foodAreaType, barrierType, safeAreaType,
-    spawnMiceInSafeAreas, deterministic, RNGSeed):
+    challengeMice, challengeCats, foodAreaType, barrierType, safeAreaType, spawnMiceInSafeAreas, deterministic, RNGSeed,
+    foodPerTile, foodRegrowth, miceOffspringPerFood, catOffspringPerKill, safeAreaOffset):
 
         # Create multiple replicates for each experiment
         while replicateIndex <= numReplicates:
@@ -183,6 +192,11 @@ def create_config_files():
             modify_ini(config, "spawnMiceInSafeAreas", ag)
             modify_ini(config, "deterministic", ah)
             modify_ini(config, "RNGSeed", ai)
+            modify_ini(config, "foodPerTile", aj)
+            modify_ini(config, "foodRegrowth", ak)
+            modify_ini(config, "miceOffspringPerFood", al)
+            modify_ini(config, "catOffspringPerKill", am)
+            modify_ini(config, "safeAreaOffset", an)
 
             # Modify output dir, experiment dir and replicate dir
             modify_ini(config, "outputDir", outputDir)
