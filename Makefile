@@ -10,7 +10,7 @@ OMP_PREFIX = $(shell brew --prefix libomp)
 CXXFLAGS += \
   -Wall \
   -pedantic \
-  -std=c++17 \
+  -std=c++23 \
   -fexceptions \
   -Xpreprocessor -fopenmp \
   -I$(OMP_PREFIX)/include \

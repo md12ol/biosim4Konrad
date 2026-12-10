@@ -5,6 +5,7 @@
 #include <vector>
 #include <functional>
 #include <iterator>
+#include <algorithm>
 
 namespace BS {
     class HeatmapVector {

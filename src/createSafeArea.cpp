@@ -30,8 +30,7 @@ namespace BS {
                     if (!grid.isBarrierAt(Coord(x, y))) {
                         if (grid.isFoodAreaAt(Coord(x, y))) {
                             grid.set(x, y, SAFEFOODAREA);
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, Coord(x, y));
                             safeFoodAreaLocations.push_back({x, y});
                         } else {
                             grid.set(x, y, SAFEAREA);
@@ -59,8 +58,7 @@ namespace BS {
                     if (!grid.isBarrierAt(Coord(x, y))) {
                         if (grid.isFoodAreaAt(Coord(x, y))) {
                             grid.set(x, y, SAFEFOODAREA);
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, Coord(x, y));
                             safeFoodAreaLocations.push_back( {x, y} );
                         } else {
                             grid.set(x, y, SAFEAREA);
@@ -85,8 +83,7 @@ namespace BS {
                     if (!grid.isBarrierAt(Coord(x, y))) {
                         if (grid.isFoodAreaAt(Coord(x, y))) {
                             grid.set(x, y, SAFEFOODAREA);
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, Coord(x, y));
                             safeFoodAreaLocations.push_back( {x, y} );
                         } else {
                             grid.set(x, y, SAFEAREA);
@@ -141,8 +138,7 @@ namespace BS {
                         if (!grid.isBarrierAt(Coord(x, y))) {
                             if (grid.isFoodAreaAt(Coord(x, y))) {
                                 grid.set(x, y, SAFEFOODAREA);
-                                std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                                foodAreaLocations.pop_back();
+                                std::erase(foodAreaLocations, Coord(x, y));
                                 safeFoodAreaLocations.push_back( {x, y} );
                             } else {
                                 grid.set(x, y, SAFEAREA);
@@ -187,8 +183,7 @@ namespace BS {
                     if (!grid.isBarrierAt(loc)) {
                         if (grid.isFoodAreaAt(loc)) {
                             grid.set(loc, SAFEFOODAREA);
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), loc);
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, loc);
                             safeFoodAreaLocations.push_back(loc);
                         } else {
                             grid.set(loc, SAFEAREA);
@@ -213,8 +208,7 @@ namespace BS {
                     if (!grid.isBarrierAt(loc)) {
                         if (grid.isFoodAreaAt(loc)) {
                             grid.set(loc, SAFEFOODAREA);
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), loc);
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, loc);
                             safeFoodAreaLocations.push_back(loc);
                         } else {
                             grid.set(loc, SAFEAREA);
@@ -248,8 +242,7 @@ namespace BS {
                 }
                 if (grid.isFoodAreaAt(loc)) {
                     grid.set(loc, SAFEFOODAREA);
-                    std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), loc);
-                    foodAreaLocations.pop_back();
+                    std::erase(foodAreaLocations, loc);
                     safeFoodAreaLocations.push_back(loc);
                 } else {
                     grid.set(loc, SAFEAREA);

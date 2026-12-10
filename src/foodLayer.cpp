@@ -39,11 +39,9 @@ namespace BS {
                         // in case the food cell is a safe food area: remove coordinates from safeFoodAreaLocations
                         // and add them to the safeAreaLocations
                         if (std::find(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y)) != foodAreaLocations.end()) {
-                            std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                            foodAreaLocations.pop_back();
+                            std::erase(foodAreaLocations, Coord(x, y));
                         } else {
-                            std::remove(safeFoodAreaLocations.begin(), safeFoodAreaLocations.end(), Coord(x, y));
-                            safeFoodAreaLocations.pop_back();
+                            std::erase(safeFoodAreaLocations, Coord(x, y));
                             safeAreaLocations.push_back(Coord(x, y));
                         }
                     }
@@ -66,11 +64,9 @@ namespace BS {
             // in case the food cell is a safe food area: remove coordinates from safeFoodAreaLocations
             // and add them to the safeAreaLocations
             if (std::find(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y)) != foodAreaLocations.end()) {
-                std::remove(foodAreaLocations.begin(), foodAreaLocations.end(), Coord(x, y));
-                foodAreaLocations.pop_back();
+                std::erase(foodAreaLocations, Coord(x, y));
             } else {
-                std::remove(safeFoodAreaLocations.begin(), safeFoodAreaLocations.end(), Coord(x, y));
-                safeFoodAreaLocations.pop_back();
+                std::erase(safeFoodAreaLocations, Coord(x, y));
                 safeAreaLocations.push_back(Coord(x, y));
             }
         }
